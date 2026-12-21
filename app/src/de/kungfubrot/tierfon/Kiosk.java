@@ -14,6 +14,7 @@ import android.content.pm.ResolveInfo;
 import android.media.AudioManager;
 import android.net.wifi.WifiConfiguration;
 import android.net.wifi.WifiManager;
+import android.os.SystemClock;
 import android.os.UserManager;
 
 import java.util.ArrayList;
@@ -77,6 +78,52 @@ final class Kiosk {
     static void setParentMode(Context c, boolean on) {
         long until = on ? System.currentTimeMillis() + PARENT_MINUTES * 60_000 : 0;
         prefs(c).edit().putLong("parentUntil", until).apply();
+    }
+
+    /** Kacheln auf dem Startbildschirm, die die Eltern einzeln abschalten können. */
+    static final String[] APPS = {"call", "music", "weather", "planet"};
+    /** Tiere, die das Kind anrufen kann (in dieser Reihenfolge in der Auswahl). */
+    static final String[] ANIMALS = {"rabbit", "horse", "cat", "sheep"};
+
+    // Gespeichert wird, was abgeschaltet ist; so sind neue Apps und Tiere von selbst an.
+    static boolean appAllowed(Context c, String id) {
+        return !prefs(c).getStringSet("appsOff", new HashSet<String>()).contains(id);
+    }
+
+    static void setAppAllowed(Context c, String id, boolean on) {
+        setOff(c, "appsOff", id, on);
+    }
+
+    static boolean animalAllowed(Context c, String id) {
+        return !prefs(c).getStringSet("animalsOff", new HashSet<String>()).contains(id);
+    }
+
+    static void setAnimalAllowed(Context c, String id, boolean on) {
+        setOff(c, "animalsOff", id, on);
+    }
+
+    /** Musikalben, gemerkt am Ordnernamen. Ein neu aufgespielter Ordner ist gleich freigegeben. */
+    static boolean albumAllowed(Context c, String name) {
+        return !prefs(c).getStringSet("albumsOff", new HashSet<String>()).contains(name);
+    }
+
+    static void setAlbumAllowed(Context c, String name, boolean on) {
+        setOff(c, "albumsOff", name, on);
+    }
+
+    /** Die freigegebenen Tiere, in fester Reihenfolge. */
+    static List<String> allowedAnimals(Context c) {
+        List<String> l = new ArrayList<>();
+        for (String id : ANIMALS) {
+            if (animalAllowed(c, id)) l.add(id);
+        }
+        return l;
+    }
+
+    private static void setOff(Context c, String key, String id, boolean on) {
+        Set<String> off = new HashSet<>(prefs(c).getStringSet(key, new HashSet<String>()));
+        if (on) off.remove(id); else off.add(id);
+        prefs(c).edit().putStringSet(key, off).apply();
     }
 
     static boolean cameraAllowed(Context c) {
@@ -213,6 +260,44 @@ final class Kiosk {
             w.setWifiEnabled(false);
         } catch (RuntimeException ignored) {
         }
+    }
+
+    /**
+     * Löscht alle gespeicherten WLANs und lässt das WLAN aus. Android 7 lädt die gespeicherten
+     * Netze erst, wenn das WLAN läuft; deshalb wird es kurz eingeschaltet. Dauert einige
+     * Sekunden, also nicht im Hauptthread aufrufen. Liefert eine Zeile für den PC.
+     */
+    static String forgetWifi(Context c) {
+        WifiManager w = (WifiManager) c.getSystemService(Context.WIFI_SERVICE);
+        int removed = 0;
+        int left = -1;
+        try {
+            w.setWifiEnabled(true);
+            long end = SystemClock.uptimeMillis() + 15_000;
+            while (w.getWifiState() != WifiManager.WIFI_STATE_ENABLED
+                    && SystemClock.uptimeMillis() < end) {
+                SystemClock.sleep(200);
+            }
+            w.disconnect();
+            // Die Liste kommt kurz nach dem Einschalten; mehrmals nachsehen.
+            for (int round = 0; round < 12; round++) {
+                List<WifiConfiguration> nets = w.getConfiguredNetworks();
+                if (nets != null) {
+                    for (WifiConfiguration n : nets) {
+                        if (w.removeNetwork(n.networkId)) removed++;
+                    }
+                }
+                SystemClock.sleep(500);
+            }
+            w.saveConfiguration();
+            List<WifiConfiguration> rest = w.getConfiguredNetworks();
+            left = rest == null ? 0 : rest.size();
+        } catch (RuntimeException e) {
+            return "error=" + e;
+        } finally {
+            w.setWifiEnabled(false);
+        }
+        return "removed=" + removed + " left=" + left;
     }
 
     /** Schaltet den Bildschirm aus. Geht nur als Gerätebesitzer. */

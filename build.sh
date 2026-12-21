@@ -29,6 +29,8 @@ javac -source 8 -target 8 -Xlint:-options -encoding UTF-8 -cp "$JAR" -d build/cl
 jar cf build/classes.jar -C build/classes .
 "$BT/d8.bat" --min-api 23 --lib "$JAR" --output build/dex build/classes.jar
 (cd build/dex && "$BT/aapt" add ../base.apk classes.dex >/dev/null)
+# Tieraufnahmen (assets). Nicht über aapt2 -A: das speichert unter Windows Pfade mit "\".
+(cd app && "$BT/aapt" add ../build/base.apk $(find assets -type f) >/dev/null)
 "$BT/zipalign" -f 4 build/base.apk build/tierfon.apk
 "$BT/apksigner.bat" sign --ks "$KEYSTORE" --ks-pass pass:android \
   --ks-key-alias androiddebugkey build/tierfon.apk

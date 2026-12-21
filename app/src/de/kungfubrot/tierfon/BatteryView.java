@@ -36,7 +36,7 @@ class BatteryView extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth();
         float h = getHeight();
-        float frac = Usage.remainingMs(getContext()) / (float) Usage.LIMIT_MS;
+        float frac = Usage.remainingMs(getContext()) / (float) Usage.limitMs(getContext());
         float bodyW = w * 0.9f;
         float rad = h * 0.22f;
 

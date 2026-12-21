@@ -9,7 +9,9 @@ import java.util.Locale;
 
 /** Die tägliche Spielzeit: gezählt wird jede Sekunde, in der der Bildschirm an ist. */
 final class Usage {
-    static final long LIMIT_MS = 30 * 60_000L;
+    /** Wählbare Spielzeit pro Tag in Minuten (Elternbereich). */
+    static final int[] LIMIT_CHOICES = {10, 15, 20, 30, 45, 60, 90};
+    private static final int DEFAULT_LIMIT = 30;
 
     /** Anzahl der Tierfon-Bildschirme, die gerade im Vordergrund sind. */
     static int resumed;
@@ -34,8 +36,21 @@ final class Usage {
         setUsedMs(c, usedMs(c) + ms);
     }
 
+    /** Spielzeit pro Tag in Minuten, wie die Eltern sie eingestellt haben. */
+    static int limitMinutes(Context c) {
+        return Kiosk.prefs(c).getInt("limitMinutes", DEFAULT_LIMIT);
+    }
+
+    static void setLimitMinutes(Context c, int minutes) {
+        Kiosk.prefs(c).edit().putInt("limitMinutes", Math.max(1, minutes)).apply();
+    }
+
+    static long limitMs(Context c) {
+        return limitMinutes(c) * 60_000L;
+    }
+
     static long remainingMs(Context c) {
-        return Math.max(0, LIMIT_MS - usedMs(c));
+        return Math.max(0, limitMs(c) - usedMs(c));
     }
 
     /** Die Zeit ist aufgebraucht. Im Elternmodus gilt das Limit nicht. */

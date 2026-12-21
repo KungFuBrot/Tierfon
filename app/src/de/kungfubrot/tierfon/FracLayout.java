@@ -10,6 +10,16 @@ class FracLayout extends ViewGroup {
         super(c);
     }
 
+    /**
+     * Die Größe kommt aus den Bruchteilen, nicht aus den LayoutParams. MATCH_PARENT statt des
+     * üblichen WRAP_CONTENT ist trotzdem sinnvoll: Ein WebView mit WRAP_CONTENT rechnet die
+     * CSS-Einheit vh als 0 (so fehlten in der früheren Website-Version des Weltalls Teile).
+     */
+    @Override
+    protected LayoutParams generateDefaultLayoutParams() {
+        return new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT);
+    }
+
     void add(View v, float x0, float y0, float x1, float y1) {
         v.setTag(new float[] {x0, y0, x1, y1});
         addView(v);

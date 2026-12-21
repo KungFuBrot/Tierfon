@@ -6,6 +6,8 @@ import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -17,7 +19,7 @@ import java.util.Random;
 
 /**
  * Der „Videoanruf“: erst klingelt es, dann nimmt das Tier ab. Das Kind kann mit dem Tier
- * sprechen, es antippen, es füttern und es mit einem lauten Ruf erschrecken.
+ * sprechen, es antippen (dann kichert es) und es mit einem lauten Ruf erschrecken.
  */
 public class CallActivity extends BaseActivity {
     private CallView view;
@@ -38,11 +40,6 @@ public class CallActivity extends BaseActivity {
         hangup.round = true;
         hangup.setOnClickListener(v -> finish());
         root.add(hangup, 0.38f, 0.845f, 0.62f, 0.98f);
-
-        TileView treat = new TileView(this, 0xFFFFFFFF, Treats.forAnimal(animalId));
-        treat.round = true;
-        treat.setOnClickListener(v -> view.throwTreat());
-        root.add(treat, 0.07f, 0.86f, 0.28f, 0.978f);
 
         setContentView(root);
     }
@@ -82,34 +79,26 @@ public class CallActivity extends BaseActivity {
         view.release();
     }
 
-    private static Animal create(String id) {
-        switch (id) {
-            case "hedgehog":
-                return new Hedgehog();
-            case "brachio":
-                return new Brachio();
-            case "ptero":
-                return new Ptero();
-            default:
-                return new Frog();
-        }
-    }
-
     private final class CallView extends View {
         private static final int HEART = 0;
         private static final int NOTE = 1;
-        private static final float TREAT_SECONDS = 0.7f;
 
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Random rng = new Random();
         private final Synth.Clip ring = new Synth.Clip(Synth.ring());
+        private final Synth.Clip pickup = new Synth.Clip(Synth.pickup());
         /** Schwebende Herzen und Noten: x, y, vx, vy, Restzeit, Art. */
         private final List<float[]> particles = new ArrayList<>();
-        private final Animal animal = create(animalId);
+        private final Animal animal = Animal.create(animalId);
+        /** Die Stimme wird berechnet, während es klingelt. */
+        private final Thread voice = new Thread(() -> {
+            long t0 = SystemClock.uptimeMillis();
+            animal.prepare(getContext().getAssets());
+            Log.i("Tierfon", "Stimme fertig nach " + (SystemClock.uptimeMillis() - t0) + " ms");
+        });
         private boolean answered;
         private float ringLeft = 1.8f;
         private float t;
-        private float treatT = -1;
         private float startleCooldown;
         private long last;
         private boolean released;
@@ -117,16 +106,23 @@ public class CallActivity extends BaseActivity {
         CallView(Context c) {
             super(c);
             ring.play(1f);
+            voice.start();
         }
 
         void release() {
             released = true;
             ring.release();
+            pickup.release();
+            waitForVoice();
             animal.release();
         }
 
-        void throwTreat() {
-            if (answered && treatT < 0) treatT = 0;
+        private void waitForVoice() {
+            try {
+                voice.join();
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
         }
 
         private void spawn(int kind, float x, float y, int count) {
@@ -142,7 +138,7 @@ public class CallActivity extends BaseActivity {
         public boolean onTouchEvent(MotionEvent e) {
             if (e.getAction() == MotionEvent.ACTION_DOWN && answered) {
                 animal.poke();
-                spawn(HEART, e.getX(), e.getY(), 2);
+                spawn(HEART, e.getX(), e.getY(), 3);
             }
             return true;
         }
@@ -165,20 +161,28 @@ public class CallActivity extends BaseActivity {
             animal.drawBackground(c, w, h);
 
             if (!answered) {
-                // Klingeln: pulsierende Ringe
+                // Klingeln: pulsierende Ringe um ein Bild des Tieres, das leicht wackelt
                 ringLeft -= dt;
                 p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(10);
+                p.setStrokeWidth(10 * scale);
                 for (int i = 0; i < 3; i++) {
                     float ph = (t * 0.9f + i / 3f) % 1f;
                     p.setColor(0xFFFFFF | ((int) (255 * (1 - ph)) << 24));
-                    c.drawCircle(cx, h / 2, w * (0.12f + 0.3f * ph), p);
+                    c.drawCircle(cx, h / 2, w * (0.17f + 0.3f * ph), p);
                 }
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(0xFFFFFFFF);
-                c.drawCircle(cx, h / 2, w * 0.12f, p);
+                c.drawCircle(cx, h / 2, w * 0.17f, p);
+                c.save();
+                c.translate(cx, h / 2);
+                c.rotate((float) Math.sin(t * 30) * 6);
+                c.scale(scale * 1.15f, scale * 1.15f);
+                animal.drawIcon(c);
+                c.restore();
                 if (ringLeft <= 0) {
                     ring.stop();
+                    waitForVoice();
+                    pickup.play(1f);
                     answered = true;
                     animal.start();
                 }
@@ -206,25 +210,6 @@ public class CallActivity extends BaseActivity {
             c.scale(scale, scale);
             animal.draw(c);
             c.restore();
-
-            // Leckerbissen fliegt im Bogen vom Knopf zum Mund
-            if (treatT >= 0) {
-                treatT += dt / TREAT_SECONDS;
-                float u = Math.min(1, treatT);
-                float x = w * 0.175f + (cx - w * 0.175f) * u;
-                float y = h * 0.92f + (mouthY - h * 0.92f) * u - (float) Math.sin(Math.PI * u) * h * 0.18f;
-                c.save();
-                c.translate(x, y);
-                c.rotate(u * 360);
-                c.scale(scale * 0.55f * (1 - u * 0.4f), scale * 0.55f * (1 - u * 0.4f));
-                Treats.draw(c, p, Treats.forAnimal(animalId));
-                c.restore();
-                if (treatT >= 1) {
-                    treatT = -1;
-                    animal.eat();
-                    spawn(HEART, cx, mouthY - 40 * scale, 6);
-                }
-            }
 
             drawParticles(c, dt, scale);
             postInvalidateOnAnimation();

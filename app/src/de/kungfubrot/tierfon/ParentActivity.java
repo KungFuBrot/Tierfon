@@ -11,9 +11,13 @@ import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
 
-/** Elternbereich: nach der PIN lässt sich die Sperre aussetzen oder ganz aufheben. */
+/**
+ * Elternbereich: Nach der PIN ist die Sperre ausgesetzt. Hier stellen die Eltern Spielzeit,
+ * Lautstärke, freigegebene Apps, Tiere und Musikalben ein oder heben die Sperre ganz auf.
+ */
 public class ParentActivity extends BaseActivity {
     /** Solange die PIN-Eingabe offen ist, darf der schwarze Bildschirm sie nicht überdecken. */
     static boolean showing;
@@ -138,7 +142,12 @@ public class ParentActivity extends BaseActivity {
             ? "Die Sperre ist für 15 Minuten ausgesetzt."
             : "Die Sperre ist nicht eingerichtet (Tierfon ist kein Gerätebesitzer).", 18));
         long left = (Usage.remainingMs(this) + 59_999) / 60_000;
-        col.addView(label("Spielzeit heute: noch " + left + " von 30 Minuten.", 18));
+        int limit = Usage.limitMinutes(this);
+        col.addView(label("Spielzeit heute: noch " + left + " von " + limit + " Minuten.", 18));
+        col.addView(button("Spielzeit pro Tag: " + limit + " Minuten", () -> {
+            Usage.setLimitMinutes(this, nextLimit(limit));
+            showMenu();
+        }));
         col.addView(button("Spielzeit zurücksetzen", () -> {
             Usage.setUsedMs(this, 0);
             showMenu();
@@ -148,16 +157,36 @@ public class ParentActivity extends BaseActivity {
             Kiosk.setMaxVolumePercent(this, vol >= 100 ? 40 : vol + 20);
             showMenu();
         }));
-        boolean cam = Kiosk.cameraAllowed(this);
-        col.addView(button(cam ? "Kamera für das Kind sperren" : "Kamera für das Kind freigeben", () -> {
-            Kiosk.setCameraAllowed(this, !cam);
-            showMenu();
-        }));
-        boolean gal = Kiosk.galleryAllowed(this);
-        col.addView(button(gal ? "Galerie für das Kind sperren" : "Galerie für das Kind freigeben", () -> {
-            Kiosk.setGalleryAllowed(this, !gal);
-            showMenu();
-        }));
+
+        col.addView(heading("Apps für das Kind"));
+        String[] appNames = {"Tiere anrufen", "Musik", "Wetter", "Weltall"};
+        for (int i = 0; i < Kiosk.APPS.length; i++) {
+            String id = Kiosk.APPS[i];
+            col.addView(toggle(appNames[i], Kiosk.appAllowed(this, id),
+                on -> Kiosk.setAppAllowed(this, id, on)));
+        }
+        col.addView(toggle("Kamera", Kiosk.cameraAllowed(this), on -> Kiosk.setCameraAllowed(this, on)));
+        col.addView(toggle("Galerie", Kiosk.galleryAllowed(this), on -> Kiosk.setGalleryAllowed(this, on)));
+
+        col.addView(heading("Tiere zum Anrufen"));
+        String[] animalNames = {"Hase", "Pferd", "Katze", "Schaf"};
+        for (int i = 0; i < Kiosk.ANIMALS.length; i++) {
+            String id = Kiosk.ANIMALS[i];
+            col.addView(toggle(animalNames[i], Kiosk.animalAllowed(this, id),
+                on -> Kiosk.setAnimalAllowed(this, id, on)));
+        }
+        col.addView(heading("Musik"));
+        java.util.List<Player.Album> albums = canReadMusic() ? Player.find()
+            : new java.util.ArrayList<Player.Album>();
+        if (albums.isEmpty()) col.addView(label("Keine Musik im Ordner „Music“ gefunden.", 18));
+        for (Player.Album a : albums) {
+            col.addView(toggle(a.name, Kiosk.albumAllowed(this, a.name), on -> {
+                Kiosk.setAlbumAllowed(this, a.name, on);
+                // Läuft gerade ein Album, das jetzt aus ist, hört die Musik auf.
+                Player.get(this).scan();
+            }));
+        }
+        col.addView(heading("Weiteres"));
         col.addView(button("Bluetooth-Einstellungen",
             () -> open(Settings.ACTION_BLUETOOTH_SETTINGS)));
         col.addView(button("Android-Einstellungen", () -> open(Settings.ACTION_SETTINGS)));
@@ -170,6 +199,47 @@ public class ParentActivity extends BaseActivity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(col);
         setContentView(scroll);
+    }
+
+    /** Nächster Wert der Spielzeit; nach dem größten kommt wieder der kleinste. */
+    private static int nextLimit(int now) {
+        for (int m : Usage.LIMIT_CHOICES) {
+            if (m > now) return m;
+        }
+        return Usage.LIMIT_CHOICES[0];
+    }
+
+    private TextView heading(String text) {
+        TextView t = label(text, 20);
+        t.setGravity(Gravity.START);
+        t.setPadding(8, 40, 0, 8);
+        t.setTypeface(null, android.graphics.Typeface.BOLD);
+        t.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT));
+        return t;
+    }
+
+    /** Wird aufgerufen, wenn ein Schalter umgelegt wird. */
+    private interface Flag {
+        void set(boolean on);
+    }
+
+    private Switch toggle(String text, boolean on, Flag flag) {
+        Switch s = new Switch(this);
+        s.setText(text);
+        s.setTextSize(20);
+        s.setTextColor(0xFF222222);
+        s.setPadding(24, 26, 24, 26);
+        s.setChecked(on);
+        s.setOnCheckedChangeListener((b, checked) -> flag.set(checked));
+        s.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT));
+        return s;
+    }
+
+    private boolean canReadMusic() {
+        return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+            == android.content.pm.PackageManager.PERMISSION_GRANTED;
     }
 
     private void open(String action) {

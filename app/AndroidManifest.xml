@@ -37,6 +37,8 @@
         <activity android:name=".AnimalsActivity" android:screenOrientation="portrait" />
         <activity android:name=".CallActivity" android:screenOrientation="portrait" />
         <activity android:name=".MusicActivity" android:screenOrientation="portrait" />
+        <activity android:name=".WeatherActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SolarActivity" android:screenOrientation="portrait" />
         <activity android:name=".ParentActivity" android:screenOrientation="portrait" />
         <activity
             android:name=".BlockedActivity"
@@ -66,6 +68,12 @@
                 <action android:name="de.kungfubrot.tierfon.SET_USED" />
                 <action android:name="de.kungfubrot.tierfon.SET_PIN" />
                 <action android:name="de.kungfubrot.tierfon.LOCK" />
+                <action android:name="de.kungfubrot.tierfon.STATUS" />
+                <action android:name="de.kungfubrot.tierfon.FORGET_WIFI" />
+                <action android:name="de.kungfubrot.tierfon.SET_LIMIT" />
+                <action android:name="de.kungfubrot.tierfon.SET_APPS" />
+                <action android:name="de.kungfubrot.tierfon.SET_ANIMALS" />
+                <action android:name="de.kungfubrot.tierfon.PARENT" />
             </intent-filter>
         </receiver>
     </application>
