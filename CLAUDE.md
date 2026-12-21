@@ -155,6 +155,13 @@ Läuft gerade Ton (Tiere, Vorlesen, Musik). MP3 spielt das Telefon über einen e
 adb shell dumpsys media.audio_flinger | grep "are active"
 ```
 
+## Was nicht ins Repository gehört
+
+- Die echte Eltern-PIN, Seriennummer und IMEI des Telefons
+- Eigene Musik (Urheberrecht) und Namen der Alben oder Titel, die das Kind hört
+- Fotos oder Tonaufnahmen des Kindes
+- Tierlaute, die nicht unter CC0 stehen
+
 ## Ideen für später
 
 - Bluetooth-Box koppeln und prüfen, ob die Lautstärkegrenze dort wirkt
