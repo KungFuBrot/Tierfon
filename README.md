@@ -1,74 +1,74 @@
 # Tierfon 🧸📞
 
-Tierfon macht aus einem alten Android-Smartphone ein Spieltelefon für kleine Kinder: Tiere anrufen, Musik und Hörspiele hören, mit dem Wetter spielen, das Weltall erkunden. Ohne Internet, ohne Werbung, ohne echte Anrufe. Die Eltern bestimmen Spielzeit, Lautstärke und was das Kind sieht.
+Tierfon turns an old Android smartphone into a toy phone for small children: call animals, listen to music and audio plays, play with the weather, explore space. No internet, no ads, no real calls. Parents decide on play time, volume and what the child sees. The app's user interface is in German.
 
-| Startbildschirm | Tier anrufen | Wetter | Weltall |
+| Home screen | Call an animal | Weather | Space |
 |---|---|---|---|
-| ![Startbildschirm](shots/home.png) | ![Pferd am Telefon](shots/horse.png) | ![Wetter](shots/weather.png) | ![Planetenbahnen](shots/solar.png) |
+| ![Home screen](shots/home.png) | ![Horse on the phone](shots/horse.png) | ![Weather](shots/weather.png) | ![Planet orbits](shots/solar.png) |
 
-Die Bedienung am Telefon erklärt die [Anleitung für Eltern](ANLEITUNG.md).
+Using the phone is explained in the [guide for parents](ANLEITUNG.md) (German).
 
-## Warum?
+## Why?
 
-Alte Smartphones sind für aktuelle Apps zu langsam und bekommen keine Updates mehr, Bildschirm, Lautsprecher und Mikrofon funktionieren aber noch. Statt in der Schublade zu liegen, wird so ein Gerät hier zum eigenen Telefon für ein Kind:
+Old smartphones are too slow for current apps and get no more updates, but screen, speaker and microphone still work. Instead of lying in a drawer, such a device becomes a child's own phone here:
 
-- **Nichts lesen müssen:** große Kacheln mit gezeichneten Bildern.
-- **Nichts verlässt das Telefon:** kein Internet, kein Konto. Das Mikrofon misst nur, wie laut es ist.
-- **Eltern behalten die Kontrolle:** Spielzeit pro Tag, Lautstärkegrenze und Freigaben hinter einer PIN.
-- **Kein Ausweg für das Kind:** Es kommt nicht aus Tierfon heraus, auch nicht durch einen Neustart.
+- **No reading needed:** large tiles with drawn pictures.
+- **Nothing leaves the phone:** no internet, no account. The microphone only measures how loud it is.
+- **Parents stay in control:** daily play time, volume limit and permissions behind a PIN.
+- **No way out for the child:** it cannot leave Tierfon, not even by restarting.
 
-Entstanden für ein eigenes Kind auf einem Moto G (3. Generation, 2015); die vier Tiere sind seinen Kuscheltieren nachempfunden.
+Made for my own child on a Moto G (3rd generation, 2015); the four animals are modelled on their stuffed toys.
 
-## Die Apps
+## The apps
 
-### Tiere anrufen
+### Call animals
 
-| Tierauswahl | Es klingelt | Hase | Katze | Schaf |
+| Animal choice | Ringing | Rabbit | Cat | Sheep |
 |---|---|---|---|---|
-| ![Tierauswahl](shots/animals.png) | ![Es klingelt](shots/ring.png) | ![Hase](shots/rabbit.png) | ![Katze](shots/cat.png) | ![Schaf](shots/sheep.png) |
+| ![Animal choice](shots/animals.png) | ![Ringing](shots/ring.png) | ![Rabbit](shots/rabbit.png) | ![Cat](shots/cat.png) | ![Sheep](shots/sheep.png) |
 
-Hase, Pferd, Katze oder Schaf anrufen. Spricht das Kind, hört das Tier zu und antwortet dann mit echten Tierlauten (Aufnahmen unter CC0, [Quellen](#quellen-der-tierlaute)). Antippen bringt es zum Lachen, laut rufen lässt es erschrecken.
+Call a rabbit, horse, cat or sheep. When the child speaks, the animal listens and then answers with real animal sounds (CC0 recordings, [sources](#animal-sound-sources)). Tapping makes it laugh, shouting startles it.
 
-### Musik
+### Music
 
-| Alben | Ein Album spielt |
+| Albums | An album playing |
 |---|---|
-| ![Alben als Kacheln](shots/music.png) | ![Titel eines Albums](shots/music-album.png) |
+| ![Albums as tiles](shots/music.png) | ![Tracks of an album](shots/music-album.png) |
 
-Spielt MP3, M4A und OGG aus dem Ordner `Music`, jeder Unterordner ist ein Album mit eigener Kachel (die Alben im Bild sind Beispiele). Große Tasten, ein Balken zum Springen im Titel. Die Musik hält an, sobald der Player nicht mehr zu sehen ist; Start spielt an derselben Stelle weiter.
+Plays MP3, M4A and OGG from the `Music` folder; each subfolder is an album with its own tile (the albums in the pictures are examples). Large buttons and a bar for jumping within a track. The music stops as soon as the player is no longer visible; start resumes at the same place.
 
-### Wetter
+### Weather
 
-Ein ausgedachtes Wetter für fünf Tage, passend zur Jahreszeit, mit kleinem Regenradar über einer Fantasie-Landkarte.
+Made-up weather for five days, matching the season, with a small rain radar over a fantasy map.
 
-### Weltall
+### Space
 
-| Planetenbahnen | Liste | Planet angeflogen |
+| Planet orbits | List | Visiting a planet |
 |---|---|---|
-| ![Planetenbahnen](shots/solar.png) | ![Liste der Planeten](shots/solar-list.png) | ![Jupiter mit Rakete](shots/planet.png) |
+| ![Planet orbits](shots/solar.png) | ![List of planets](shots/solar-list.png) | ![Jupiter with rocket](shots/planet.png) |
 
-Sonne und acht Planeten auf ihren Bahnen oder als Liste. Tippt das Kind einen Planeten an, fliegt eine Rakete hin und landet. Dann zeigt das Telefon den Planeten groß und liest auf Tipp zwei kurze Sätze vor.
+The Sun and eight planets on their orbits or as a list. When the child taps a planet, a rocket flies there and lands. Then the phone shows the planet large and reads two short sentences aloud on tap.
 
-### Elternbereich
+### Parents' area
 
-Batterie oben rechts drei Sekunden drücken, PIN eingeben. Dort lassen sich einstellen:
+Hold the battery at the top right for three seconds and enter the PIN. There you can set:
 
-- Spielzeit pro Tag (10 bis 90 Minuten); danach wird der Bildschirm schwarz
-- Lautstärkegrenze (40 bis 100 %)
-- welche Kacheln, Tiere und Musikalben das Kind sieht; Kamera und Galerie sind anfangs gesperrt
+- daily play time (10 to 90 minutes); after that the screen turns black
+- volume limit (40 to 100 %)
+- which tiles, animals and music albums the child sees; camera and gallery are locked at first
 
 ## Installation
 
-### Voraussetzungen
+### Requirements
 
-- **Telefon:** Android 6 oder neuer, **ohne Konto** (am besten frisch zurückgesetzt), USB-Debugging eingeschaltet. Getestet nur auf einem Moto G 3. Gen. mit LineageOS 14.1 (Android 7.1).
-- **PC:** Windows mit Git Bash, JDK 17 und Android SDK (`platform-tools`, `build-tools;35.0.0`, `platforms;android-35`; Android Studio und Gradle sind nicht nötig). `JAVA_HOME` und `ANDROID_HOME` zeigen darauf.
+- **Phone:** Android 6 or newer, **without an account** (ideally freshly reset), USB debugging on. Tested only on a Moto G 3rd gen. with LineageOS 14.1 (Android 7.1).
+- **PC:** Windows with Git Bash, JDK 17 and the Android SDK (`platform-tools`, `build-tools;35.0.0`, `platforms;android-35`; Android Studio and Gradle are not needed). `JAVA_HOME` and `ANDROID_HOME` point to them.
 
-### Vorgehen
+### Steps
 
-1. **Telefon vorbereiten:** Daten sichern, auf Werkseinstellungen zurücksetzen, bei der Einrichtung kein Konto anmelden und das WLAN überspringen. Datum und Uhrzeit stellen; ohne Internet stellt sich die Uhr nicht selbst.
-2. **USB-Debugging:** Einstellungen → Über das Telefon → siebenmal auf „Build-Nummer“, dann in den Entwickleroptionen „USB-Debugging“ einschalten.
-3. **Bauen:**
+1. **Prepare the phone:** back up data, factory reset, do not sign in to an account during setup and skip Wi-Fi. Set date and time; without internet the clock does not set itself.
+2. **USB debugging:** Settings → About phone → tap "Build number" seven times, then turn on "USB debugging" in the developer options.
+3. **Build:**
 
    ```bash
    git clone https://github.com/KungFuBrot/tierfon.git
@@ -76,106 +76,106 @@ Batterie oben rechts drei Sekunden drücken, PIN eingeben. Dort lassen sich eins
    bash build.sh
    ```
 
-4. **Verbinden:** Telefon per USB anschließen, die Frage am Telefon bestätigen. `adb devices` muss das Gerät als `device` zeigen.
-5. **Einrichten** mit eigener PIN:
+4. **Connect:** plug in the phone via USB and confirm the prompt on the phone. `adb devices` must show it as `device`.
+5. **Set up** with your own PIN:
 
    ```bash
    bash scripts/einrichten.sh 4711
    ```
 
-   Installiert die App, setzt die PIN, **deinstalliert alle vom Nutzer installierten Apps**, trägt Tierfon als Gerätebesitzer ein und sperrt das Telefon.
-6. **Einstellen:** Im Elternbereich Spielzeit, Lautstärke und Freigaben wählen, dann „Wieder sperren“.
+   Installs the app, sets the PIN, **uninstalls all user-installed apps**, registers Tierfon as device owner and locks the phone.
+6. **Configure:** choose play time, volume and permissions in the parents' area, then "Wieder sperren" (lock again).
 
-Neue Version aufspielen (PIN und Einstellungen bleiben):
+Install a new version (PIN and settings are kept):
 
 ```bash
 bash build.sh && adb install -t -r build/tierfon.apk
 ```
 
-### Wichtig
+### Important
 
-- **Ohne Konto auf dem Telefon** lehnt Android den Gerätebesitz ab, den die Sperre braucht.
-- **Eigene PIN wählen.** Ohne Angabe setzt `einrichten.sh` die PIN `2580`.
-- **USB-Debugging anlassen:** Es ist der Rückweg, falls die PIN vergessen wird. `bash scripts/freigeben.sh` hebt die Sperre dann über USB auf.
+- **With an account on the phone**, Android refuses the device ownership that the lock needs.
+- **Choose your own PIN.** Without one, `einrichten.sh` sets the PIN `2580`.
+- **Leave USB debugging on:** it is the way back if the PIN is forgotten. `bash scripts/freigeben.sh` then removes the lock over USB.
 
-## Neue Musik aufs Telefon
+## New music on the phone
 
-Ein Ordner je Album, darin MP3-Dateien mit Nummer vorn („01 - Titel.mp3“). Der Ordnername steht auf der Kachel; Wörter wie „schlaf“, „ritter“, „garten“ oder „tier“ wählen das Bild. WAV (etwa direkt von CD) spielt der Player nicht.
+One folder per album, containing MP3 files with a number in front ("01 - Title.mp3"). The folder name is shown on the tile; the German words "schlaf" (sleep), "ritter" (knight), "garten" (garden) or "tier" (animal) choose the picture. The player does not play WAV (for example straight from a CD).
 
-**Mit dem Explorer:**
+**With Windows Explorer:**
 
-1. Telefon per USB anschließen und am Telefon den Elternbereich öffnen.
-2. Die Leiste von oben herunterziehen, „Gerät wird über USB aufgeladen“ antippen, **Dateien übertragen** wählen (geht nur im Elternbereich).
-3. Am PC unter „Dieser PC“ das Telefon öffnen (Moto G: „MotoG3“) → Interner gemeinsamer Speicher → **Music**, den Album-Ordner hineinziehen.
-4. Am Telefon wieder „Dieses Gerät aufladen“ wählen und „Wieder sperren“ tippen.
+1. Connect the phone via USB and open the parents' area on the phone.
+2. Pull down the notification bar, tap the USB charging notice, choose **file transfer** (only works in the parents' area).
+3. On the PC open the phone under "This PC" (Moto G: "MotoG3") → internal shared storage → **Music**, and drag the album folder in.
+4. On the phone choose "charge this device" again and tap "Wieder sperren".
 
-**Mit adb** (auch bei aktiver Sperre; in Git Bash `MSYS_NO_PATHCONV=1` voranstellen):
+**With adb** (works with the lock active; in Git Bash put `MSYS_NO_PATHCONV=1` in front):
 
 ```bash
-adb push "Mein Album" /sdcard/Music/
+adb push "My Album" /sdcard/Music/
 ```
 
-Ein neues Album ist sofort freigegeben; im Elternbereich unter „Musik“ lässt es sich ausschalten.
+A new album is enabled immediately; it can be turned off in the parents' area under "Musik".
 
-## Technik
+## Technology
 
-Native Android-App in Java, ohne Bibliotheken und ohne Gradle gebaut. Alle Bilder werden im Code gezeichnet. Die Sperre nutzt die Gerätebesitzer-Rechte von Android: Tierfon ist der einzige Startbildschirm, alle anderen Apps sind ausgeblendet, WLAN und abgesicherter Modus gesperrt. Ein Godot-Versuch scheiterte am Grafiktreiber des Moto G. Notizen für die Weiterentwicklung stehen in [CLAUDE.md](CLAUDE.md).
+Native Android app in Java, built without libraries and without Gradle. All images are drawn in code. The lock uses Android's device owner rights: Tierfon is the only home screen, all other apps are hidden, Wi-Fi and safe mode are blocked. A Godot attempt failed because of the Moto G's graphics driver. Development notes are in [CLAUDE.md](CLAUDE.md) (German).
 
 <details>
-<summary>Befehle vom PC (für Tests und Wartung)</summary>
+<summary>Commands from the PC (for testing and maintenance)</summary>
 
-Jeweils `adb shell am broadcast -a <Aktion> -n de.kungfubrot.tierfon/.ReleaseReceiver`. Nur die adb-Shell darf sie schicken.
+Each as `adb shell am broadcast -a <action> -n de.kungfubrot.tierfon/.ReleaseReceiver`. Only the adb shell may send them.
 
-| Aktion | Wirkung |
+| Action | Effect |
 |---|---|
-| `de.kungfubrot.tierfon.STATUS` | Spielzeit, Freigaben, Alben |
-| `de.kungfubrot.tierfon.SET_USED --ei minutes 0` | Heute verbrauchte Spielzeit setzen |
-| `de.kungfubrot.tierfon.SET_LIMIT --ei minutes 15` | Spielzeit pro Tag |
-| `de.kungfubrot.tierfon.SET_PIN --es pin 1234` | Eltern-PIN |
-| `de.kungfubrot.tierfon.SET_APPS --es ids call,music,weather,planet` | Kacheln freigeben (auch `camera`, `gallery`) |
-| `de.kungfubrot.tierfon.SET_ANIMALS --es ids horse,sheep` | Tiere freigeben (`rabbit`, `horse`, `cat`, `sheep`) |
-| `de.kungfubrot.tierfon.SET_ALBUMS --es match wort1,wort2` | Alben freigeben, deren Ordnername eines der Wörter enthält |
-| `de.kungfubrot.tierfon.PARENT` / `LOCK` | Elternmodus an / sofort beenden |
-| `de.kungfubrot.tierfon.RELEASE` | Sperre ganz aufheben |
-| `de.kungfubrot.tierfon.FORGET_WIFI` | Gespeicherte WLANs löschen |
+| `de.kungfubrot.tierfon.STATUS` | Play time, permissions, albums |
+| `de.kungfubrot.tierfon.SET_USED --ei minutes 0` | Set the play time used today |
+| `de.kungfubrot.tierfon.SET_LIMIT --ei minutes 15` | Daily play time |
+| `de.kungfubrot.tierfon.SET_PIN --es pin 1234` | Parents' PIN |
+| `de.kungfubrot.tierfon.SET_APPS --es ids call,music,weather,planet` | Enable tiles (also `camera`, `gallery`) |
+| `de.kungfubrot.tierfon.SET_ANIMALS --es ids horse,sheep` | Enable animals (`rabbit`, `horse`, `cat`, `sheep`) |
+| `de.kungfubrot.tierfon.SET_ALBUMS --es match word1,word2` | Enable albums whose folder name contains one of the words |
+| `de.kungfubrot.tierfon.PARENT` / `LOCK` | Start / immediately end parent mode |
+| `de.kungfubrot.tierfon.RELEASE` | Remove the lock completely |
+| `de.kungfubrot.tierfon.FORGET_WIFI` | Delete saved Wi-Fi networks |
 
 </details>
 
-## Offene Punkte
+## Open points
 
-- Bluetooth ist noch nicht getestet.
-- Wie empfindlich die Erkennung „Kind spricht“ sein sollte, muss sich im Alltag zeigen.
-- Wird die Galerie freigegeben, ist noch zu prüfen, ob sich daraus etwas Unerwünschtes öffnen lässt (zum Beispiel „Teilen“).
+- Bluetooth has not been tested yet.
+- How sensitive the "child is speaking" detection should be has to show in everyday use.
+- If the gallery is enabled, it still needs checking whether anything unwanted can be opened from it (for example "Share").
 
-## Quellen der Tierlaute
+## Animal sound sources
 
-Alle Aufnahmen stammen von [Freesound](https://freesound.org) und stehen unter [CC0](https://creativecommons.org/publicdomain/zero/1.0/deed.de). Danke an alle, die sie aufgenommen haben.
+All recordings come from [Freesound](https://freesound.org) and are released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Thanks to everyone who recorded them.
 
 <details>
-<summary>Liste der 21 Aufnahmen</summary>
+<summary>List of the 21 recordings</summary>
 
-| Tier | Aufnahme | Von |
+| Animal | Recording | By |
 |---|---|---|
-| Pferd | [Horse_Whinny.wav](https://freesound.org/people/foxen10/sounds/149024/) | foxen10 |
-| Pferd | [horse's whinny](https://freesound.org/people/Kubuzz/sounds/347036/) | Kubuzz |
-| Pferd | [horse neigh shortened.wav](https://freesound.org/people/shadoWisp/sounds/269571/) | shadoWisp |
-| Pferd | [G38-16-Four Horse Snorts.wav](https://freesound.org/people/craigsmith/sounds/437111/) | craigsmith |
-| Pferd | [Horse(snort)_3.wav](https://freesound.org/people/o_ciz/sounds/475483/) | o_ciz |
-| Pferd | [Horses - Soft Nicker](https://freesound.org/people/TheKingOfGeeks360/sounds/861234/) | TheKingOfGeeks360 |
-| Katze | [cat meow](https://freesound.org/people/tuberatanka/sounds/110011/) | tuberatanka |
-| Katze | [Cat Meowing](https://freesound.org/people/lextrack/sounds/333916/) | lextrack |
-| Katze | [cat meow short](https://freesound.org/people/skymary/sounds/412017/) | skymary |
-| Katze | [Kitten Meowing.wav](https://freesound.org/people/lolamadeus/sounds/196251/) | lolamadeus |
-| Katze | [Cat purr.wav](https://freesound.org/people/Trautwein/sounds/260881/) | Trautwein |
-| Katze | [cat purring and meow](https://freesound.org/people/skymary/sounds/412016/) | skymary |
-| Katze | [catHisses1.wav](https://freesound.org/people/Zabuhailo/sounds/146963/) | Zabuhailo |
-| Schaf | [Sheep bleating](https://freesound.org/people/zachrau/sounds/362283/) | zachrau |
-| Schaf | [sheep 3.mp3](https://freesound.org/people/esperar/sounds/171149/) | esperar |
-| Schaf | [sheep 2.mp3](https://freesound.org/people/esperar/sounds/171151/) | esperar |
-| Schaf | [sheep 1](https://freesound.org/people/esperar/sounds/171152/) | esperar |
-| Schaf | [Lamb and Mother](https://freesound.org/people/swiftoid/sounds/182509/) | swiftoid |
-| Hase | [Rabbit Thump on Soil](https://freesound.org/people/kessir/sounds/386007/) | kessir |
-| Hase | [bunny sneeze](https://freesound.org/people/lucyve/sounds/205576/) | lucyve |
-| Hase | [rabbit eating.wav](https://freesound.org/people/BeeProductive/sounds/380890/) | BeeProductive |
+| Horse | [Horse_Whinny.wav](https://freesound.org/people/foxen10/sounds/149024/) | foxen10 |
+| Horse | [horse's whinny](https://freesound.org/people/Kubuzz/sounds/347036/) | Kubuzz |
+| Horse | [horse neigh shortened.wav](https://freesound.org/people/shadoWisp/sounds/269571/) | shadoWisp |
+| Horse | [G38-16-Four Horse Snorts.wav](https://freesound.org/people/craigsmith/sounds/437111/) | craigsmith |
+| Horse | [Horse(snort)_3.wav](https://freesound.org/people/o_ciz/sounds/475483/) | o_ciz |
+| Horse | [Horses - Soft Nicker](https://freesound.org/people/TheKingOfGeeks360/sounds/861234/) | TheKingOfGeeks360 |
+| Cat | [cat meow](https://freesound.org/people/tuberatanka/sounds/110011/) | tuberatanka |
+| Cat | [Cat Meowing](https://freesound.org/people/lextrack/sounds/333916/) | lextrack |
+| Cat | [cat meow short](https://freesound.org/people/skymary/sounds/412017/) | skymary |
+| Cat | [Kitten Meowing.wav](https://freesound.org/people/lolamadeus/sounds/196251/) | lolamadeus |
+| Cat | [Cat purr.wav](https://freesound.org/people/Trautwein/sounds/260881/) | Trautwein |
+| Cat | [cat purring and meow](https://freesound.org/people/skymary/sounds/412016/) | skymary |
+| Cat | [catHisses1.wav](https://freesound.org/people/Zabuhailo/sounds/146963/) | Zabuhailo |
+| Sheep | [Sheep bleating](https://freesound.org/people/zachrau/sounds/362283/) | zachrau |
+| Sheep | [sheep 3.mp3](https://freesound.org/people/esperar/sounds/171149/) | esperar |
+| Sheep | [sheep 2.mp3](https://freesound.org/people/esperar/sounds/171151/) | esperar |
+| Sheep | [sheep 1](https://freesound.org/people/esperar/sounds/171152/) | esperar |
+| Sheep | [Lamb and Mother](https://freesound.org/people/swiftoid/sounds/182509/) | swiftoid |
+| Rabbit | [Rabbit Thump on Soil](https://freesound.org/people/kessir/sounds/386007/) | kessir |
+| Rabbit | [bunny sneeze](https://freesound.org/people/lucyve/sounds/205576/) | lucyve |
+| Rabbit | [rabbit eating.wav](https://freesound.org/people/BeeProductive/sounds/380890/) | BeeProductive |
 
 </details>
