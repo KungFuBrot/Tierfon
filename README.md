@@ -71,8 +71,8 @@ Hold the battery at the top right for three seconds and enter the PIN. There you
 3. **Build:**
 
    ```bash
-   git clone https://github.com/KungFuBrot/tierfon.git
-   cd tierfon
+   git clone https://github.com/KungFuBrot/Tierfon.git
+   cd Tierfon
    bash build.sh
    ```
 
