@@ -21,7 +21,8 @@ public class HomeActivity extends BaseActivity {
         super.onResume();
         // Jedes Mal neu aufbauen, weil die Eltern im Elternbereich Kacheln an- und abschalten.
         FracLayout root = new FracLayout(this);
-        root.setBackgroundColor(0xFFFFF4D6);
+        root.setBackground(new Backdrop());
+        Sfx.warmUp();
 
         List<TileView> tiles = new ArrayList<>();
         if (Kiosk.appAllowed(this, "call") && !Kiosk.allowedAnimals(this).isEmpty()) {

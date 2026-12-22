@@ -27,7 +27,7 @@ Made for my own child on a Moto G (3rd generation, 2015); the four animals are m
 |---|---|---|---|---|
 | ![Animal choice](shots/animals.png) | ![Ringing](shots/ring.png) | ![Rabbit](shots/rabbit.png) | ![Cat](shots/cat.png) | ![Sheep](shots/sheep.png) |
 
-Call a rabbit, horse, cat or sheep. When the child speaks, the animal listens and then answers with real animal sounds (CC0 recordings, [sources](#animal-sound-sources)). Tapping makes it laugh, shouting startles it.
+Call a rabbit, horse, cat or sheep. When the child speaks, the animal listens and then answers with real animal sounds (CC0 recordings, [sources](#animal-sound-sources)). Tapping makes it laugh and hop, stroking it raises hearts, shouting startles it.
 
 ### Music
 

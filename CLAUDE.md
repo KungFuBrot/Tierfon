@@ -2,7 +2,7 @@
 
 Notizen für die Weiterarbeit an Tierfon. Was die App kann, steht im [README](README.md); wie Eltern sie bedienen, in der [Anleitung](ANLEITUNG.md).
 
-## Stand (21.12.2026)
+## Stand (22.12.2026)
 
 - Die App ist auf dem Moto G installiert, Tierfon ist dort Gerätebesitzer, die Sperre ist aktiv.
 - Auf dem Gerät getestet: Tiere, Musikplayer, Zeitlimit, Lautstärkegrenze, Sperre, beide Rückwege.
@@ -13,6 +13,7 @@ Notizen für die Weiterarbeit an Tierfon. Was die App kann, steht im [README](RE
 - 18.12.2026, spät: Die gerechneten Tierlaute (besonders das Pferd) gefielen nicht. Jetzt spielen die Tiere CC0-Aufnahmen von Freesound ab (`app/assets/tiere/`, `Recordings.java`, Werkzeuge in `scripts/tierlaute/`). Der Grundsatz „keine fremden Tondateien“ gilt für Tierlaute damit nicht mehr; es dürfen aber nur CC0-Aufnahmen sein (öffentliches Repository). Musik: drei Hörspielalben als MP3 auf dem Telefon (je ein Unterordner in `Music`); der Player zeigt Alben als Kacheln mit Symbol, hat einen Fortschrittsbalken zum Springen und ◀◀/▶▶ für 15 Sekunden.
 - 21.12.2026: Spielzeit pro Tag, Kacheln und Tiere im Elternbereich einstellbar (`Usage.limitMinutes`, `Kiosk.appAllowed`, `Kiosk.animalAllowed`; gespeichert wird, was aus ist). Eingestellt: 15 Minuten, nur Pferd und Schaf. Beim Aufspielen fiel auf: Tierfon war nicht mehr Gerätebesitzer, die Sperre war vollständig aufgehoben (wann und wodurch, ist unklar). Nach Rückfrage wieder eingerichtet: `dpm set-device-owner`, `LOCK`, Tierfon starten. Das ganze `einrichten.sh` war unnötig, weil es die PIN neu setzt und keine fremden Apps installiert waren.
 - 21.12.2026, später: Musik hält an, sobald der Musikbereich nicht mehr zu sehen ist (Zurück, Home, Bildschirm aus; `MusicActivity.onStop` → `Player.pause`, die Stelle bleibt). Musikalben im Elternbereich einzeln abschaltbar (`Kiosk.albumAllowed`, gemerkt am Ordnernamen in `albumsOff`; PC-Befehl `SET_ALBUMS --es match wort1,wort2`). Eingestellt: zwei der drei Alben an. Das Weltall ist keine Website mehr, sondern gezeichnet (`SolarActivity`, `SpaceArt`): Planetenbahnen (Start), Liste, große Ansicht mit Vorlesen auf Tipp (auf Wunsch nicht automatisch nach der Landung), dazwischen der Raketenflug. Die Website-Fassung (WebView, `app/assets/sonnensystem`, `scripts/sonnensystem*.sh/js`, alte Fotos) liegt nur lokal in `git stash` („Sonnensystem als Website im WebView …“), sie war nie committet.
+- 22.12.2026: Animals, scenery and tiles redrawn in a comic style (outlines, cel shading, bigger eyes); animals wave, can be stroked and squash on landing; comic UI sounds (`Sfx.java`), new ring tone; recordings denoised and levelled for the phone speaker (`klang.js`). The user requires it to **stay smooth on the phone**, see "Frame rate" below. Sounds and look approved by the user on 22.12.2026.
 - Offen: Bluetooth, Tageswechsel um Mitternacht.
 
 ## Werkzeuge auf dem Entwicklungsrechner (Windows)
@@ -45,10 +46,12 @@ adb install -t -r build/tierfon.apk
 | `Usage.java`, `UsageService.java` | Spielzeit zählen, Batterie-Fenster über fremden Apps, schwarzen Bildschirm auslösen |
 | `BaseActivity.java` | Vollbild, Sperre, Batteriesymbol und Lauter-Taste für alle Bildschirme |
 | `HomeActivity.java`, `TileView.java` | Startbildschirm: Kacheln im Raster aus einer Liste, `TileView` zeichnet alle Kachelbilder |
-| `Animal.java` | Verhalten aller Tiere (Zuhören, Antworten, Freuen, Erschrecken, Hüpfen, Blick) und Zeichenhilfen (`ball`, `glow`, `eye`, `lashes`, `mouthShape`, Himmel, Wolken) |
-| `Rabbit`, `Horse`, `Cat`, `Sheep` | Je ein Tier: `draw`, `drawBackground`, `makeSound`, `id`, `mouthY`, bei Bedarf `drawIcon` |
+| `Animal.java` | Verhalten aller Tiere (Zuhören, Antworten, Freuen, Erschrecken, Hüpfen, Blick) und Zeichenhilfen (`ball`, `glow`, `eye`, `lashes`, `mouthShape`, Himmel, Wolken). `merged` draws a group of shapes with one common outline, `sprite` caches a body part as a bitmap |
+| `Rabbit`, `Horse`, `Cat`, `Sheep` | Je ein Tier: `draw`, `drawScenery` (static, drawn once into a bitmap), `drawLife` (moving parts), `makeSound`, `id`, `mouthY`, bei Bedarf `drawIcon` |
 | `CallActivity.java` | Anruf: Klingeln mit Tierbild, Laute im Hintergrund berechnen, Mikrofon, Herzen und Noten |
 | `Recordings.java` | Lädt die Tieraufnahmen aus `assets/tiere/<id>/` (`antwort-N.wav`, `freude.wav`, `schreck.wav`) |
+| `Sfx.java` | Comic UI sounds (tap, boing, landing, pick up, hang up, sparkle), computed once and kept loaded |
+| `Backdrop.java` | Sky and meadow behind the home screen and the animal choice |
 | `Synth.java` | Alle gerechneten Töne: Bausteine für Tierlaute (Ersatz, wenn eine Aufnahme fehlt), Klingelton, Abnehmen |
 | `WeatherActivity.java` | Wetter: ausgedachte Vorhersage (`forecast`), Tageskarte, Regenradar (Zellen aus Kreisflecken, die über eine gezeichnete Karte ziehen), Tagesleiste; `icon` zeichnet auch das Kachelbild |
 | `SolarActivity.java` | Weltall: Ansichten `MAP` (Bahnen), `LIST`, `DETAIL` und der Flug (`Flight`: `OUT` herauszoomen, `IGNITE`, `FLY` auf einer Bézierkurve zum bewegten Ziel, `IN` hineinzoomen). `pose` sagt, wo die Rakete an einem Körper steht (fester Boden: drauf; Gasplanet: darüber; Sonne: daneben; Uranus: links neben dem Ring). `Speech` liest mit Android-`TextToSpeech` vor (Pico, wenn die Standardstimme kein Deutsch kann). Neu gezeichnet wird nur, solange sich etwas bewegt (`moving`) |
@@ -56,9 +59,23 @@ adb install -t -r build/tierfon.apk
 | `Player.java`, `MusicService.java`, `MusicActivity.java` | Musik: `Player.find` macht aus jedem Ordner unter `Music` ein `Album`, `Player.scan` behält davon die freigegebenen (und stoppt, wenn das laufende Album aus ist); gespielt wird innerhalb des Albums; `Player.symbol` rät das Kachelsymbol aus allgemeinen Wörtern im Ordnernamen (keine Albumtitel im Code, das Repository ist öffentlich). `MusicActivity` zeigt Kacheln (`GridView`) oder Titel (`ListView`); `Progress` ist der Balken zum Springen |
 | `ReleaseReceiver.java` | Befehle vom PC (`SET_USED`, `SET_LIMIT`, `SET_APPS`, `SET_ANIMALS`, `SET_ALBUMS`, `SET_PIN`, `PARENT`, `LOCK`, `RELEASE`, `STATUS`, `FORGET_WIFI`) |
 
-Ein neues Tier braucht: eine Klasse, die von `Animal` ableitet, einen Eintrag in `Animal.create`, in `AnimalsActivity` und in `TileView.drawIcon` (die Kachel zeichnet das Tier selbst, verkleinert über `drawIcon`). Beim Zeichnen nach dem Schatten `c.translate(0, -hop)`, damit das ganze Tier abhebt.
+Ein neues Tier braucht: eine Klasse, die von `Animal` ableitet, einen Eintrag in `Animal.create`, in `AnimalsActivity` und in `TileView.drawIcon` (die Kachel zeichnet das Tier selbst, verkleinert über `drawIcon`). Beim Zeichnen nach dem Schatten (`shadow`) `jump(c, feet)` aufrufen, damit das ganze Tier abhebt.
 
 Eine neue Kachel auf dem Startbildschirm: einen Eintrag in der Liste in `HomeActivity`, ein Bild in `TileView` und die Activity im Manifest.
+
+### Frame rate
+
+The Moto G has 16.7 ms per frame. Drawing outlines and gradients live took 26 ms (median) and stuttered. So everything that keeps its shape goes through `sprite` (drawn once by `cacheParts`, then only moved, rotated, stretched) and the static scenery into one bitmap; only eyes, mouth and small moving things are drawn live. Baseline on 22.12.2026: median 10–11 ms, 95th percentile 13 ms, under 1 % janky frames. Measure after every drawing change, during a call:
+
+```bash
+adb shell dumpsys gfxinfo de.kungfubrot.tierfon reset
+```
+
+```bash
+adb shell dumpsys gfxinfo de.kungfubrot.tierfon | grep -E "Janky|percentile"
+```
+
+The bounds passed to `sprite` must include the outline, otherwise the part is cut off.
 
 ### Tierlaute
 
@@ -75,6 +92,8 @@ Dann in PowerShell `scripts/tierlaute/zu-wav.ps1` (Mono, 22050 Hz, mit dem in Wi
 ```bash
 node scripts/tierlaute/schneiden.js <Ordner mit den WAVs>
 ```
+
+`schneiden.js` runs every clip through `klang.js`: noise reduction, added overtones for low sounds (the horse's nicker was 17 dB too quiet on the phone speaker), equal loudness measured above 400 Hz. The clips in `app/assets/tiere` are already processed; do not run `klang.js` on them again.
 
 In `schneiden.js` steht für jeden Clip, aus welcher Aufnahme und welchem Zeitabschnitt er stammt. Nur CC0-Aufnahmen verwenden (das Repository ist öffentlich) und neue Quellen im README eintragen. Ohne Hören hilft ein Spektrogramm bei der Auswahl: Wiehern und Blöken zeigen zitternde Obertöne, Schnauben und Fauchen breites Rauschen, Hufe und Hantieren senkrechte Striche.
 
@@ -114,6 +133,9 @@ Laute lassen sich am PC prüfen, ohne Telefon: alle Quellen mit `android.jar` un
 - **PIN-Entsperren simulieren.** `PARENT` beendet eine laufende Sperre (Lock Task) nicht, erst die PIN-Eingabe ruft `stopLockTask`. Zum Testen ohne PIN: `adb shell am task lock stop`, am Ende `LOCK` und Tierfon starten. Nach einem Neustart sperrt Tierfon von selbst (getestet am 21.12.2026: LOCKED, WLAN aus); kommt aber direkt nach dem Start `PARENT`, bleibt die Sperre aus, bis `LOCK` kommt. Der Neustart selbst kostet rund 40 Sekunden Spielzeit (Bildschirm an).
 - **Bildschirmfotos vom Musikplayer** nie mit den echten Alben (Titel der Hörspiele des Kindes). Für `shots/music*.png` wurden Beispielordner mit einer selbst erzeugten Melodie aufgespielt, die echten Alben mit `SET_ALBUMS` kurz ausgeblendet und danach alles gelöscht und zurückgestellt. Vor dem Löschen die Beispielordner einmal freigeben, sonst bleiben ihre Namen in `albumsOff` stehen.
 - **Bildschirm geht beim Testen aus.** Nach einer Minute ohne Berührung; Fotos sind dann schwarz, und Tipps verpuffen. Vorher `adb shell input keyevent KEYCODE_WAKEUP` und nach oben wischen, nach einer Installation erneut (`dumpsys power | grep mWakefulness` muss `Awake` zeigen).
+
+- **Too many AudioTracks are silent.** Android hands out a limited number; further ones fail without an exception ("no more track names available" in logcat), so the sheep's tap sound was mute. `Synth.Clip` therefore loads a track only when played and keeps at most eight. To check which clip plays, compare `fCount` in `dumpsys media.audio_flinger` with the number of samples in the WAV.
+- **Unit-size paths get blurry.** Android rasterises a `Path` at its own size and then scales it; a heart of size 1 with `c.scale(21, 21)` was a smudge. Build paths at real size.
 
 ## Testen auf dem Gerät
 

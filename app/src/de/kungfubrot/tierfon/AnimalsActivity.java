@@ -10,7 +10,7 @@ public class AnimalsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         FracLayout root = new FracLayout(this);
-        root.setBackgroundColor(0xFFE3F6FF);
+        root.setBackground(new Backdrop());
 
         TileView back = new TileView(this, 0xFF7A8794, "back");
         back.round = true;
@@ -38,10 +38,10 @@ public class AnimalsActivity extends BaseActivity {
 
     private static int color(String id) {
         switch (id) {
-            case "rabbit": return 0xFFCDE8FA;
-            case "horse": return 0xFFF6DDC2;
-            case "cat": return 0xFFE6DDF5;
-            default: return 0xFFD3F0C4;
+            case "rabbit": return 0xFFFFF0B8;
+            case "horse": return 0xFFBFE6A8;
+            case "cat": return 0xFFFFD3C2;
+            default: return 0xFFB9E2FB;
         }
     }
 }

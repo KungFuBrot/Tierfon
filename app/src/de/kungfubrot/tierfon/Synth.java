@@ -3,11 +3,18 @@ package de.kungfubrot.tierfon;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioTrack;
+import android.os.SystemClock;
+import android.util.Log;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
- * Erzeugt alle Töne rechnerisch, so braucht das Projekt keine fremden Tondateien.
+ * Erzeugt Töne rechnerisch: Klingelton, Comicgeräusche ({@link Sfx}) und Ersatz für Tierlaute,
+ * zu denen es keine Aufnahme gibt ({@link Recordings}).
  *
  * Tierstimmen ({@link Call}) entstehen wie in einem Kehlkopf: Ein summender Grundton (die
  * „Stimmbänder“) läuft durch drei Resonanzfilter (den „Mundraum“). Tonhöhe, Lautstärke, Lage der
@@ -22,32 +29,87 @@ final class Synth {
 
     private Synth() {}
 
-    /** Ein fertig geladener Ton, der mit wechselnder Tonhöhe abgespielt werden kann. */
+    /**
+     * Ein Ton, der mit wechselnder Tonhöhe abgespielt werden kann. Android gibt nur eine begrenzte
+     * Zahl von AudioTracks her; wer zu viele anlegt, bekommt stumme. Deshalb wird ein Track erst
+     * beim Abspielen geladen, und höchstens {@link #MAX_LOADED} bleiben geladen. Das alles passiert
+     * in einem eigenen Thread, damit das Bild nicht ruckelt.
+     */
     static final class Clip {
-        private final AudioTrack track;
+        private static final int MAX_LOADED = 8;
+        private static final ExecutorService SOUND = Executors.newSingleThreadExecutor();
+        /** Clips mit geladenem Track, der am längsten nicht benutzte zuerst; nur in SOUND benutzen. */
+        private static final List<Clip> LOADED = new ArrayList<>();
+
+        private final short[] data;
         private final float seconds;
         /** Lautstärkeverlauf 0 bis 1, damit sich der Mund passend zum Laut bewegt. */
         private final float[] env;
+        private AudioTrack track;
+        private long endsAt;
 
         Clip(short[] data) {
-            track = new AudioTrack(AudioManager.STREAM_MUSIC, RATE,
-                AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
-                data.length * 2, AudioTrack.MODE_STATIC);
-            track.write(data, 0, data.length);
+            this.data = data;
             seconds = data.length / (float) RATE;
             env = envelope(data);
         }
 
         /** Spielt den Ton ab und liefert seine Dauer in Sekunden. */
         float play(float pitch) {
+            SOUND.execute(() -> start(pitch));
+            return seconds / pitch;
+        }
+
+        private void start(float pitch) {
+            if (track == null && !load()) return;
+            LOADED.remove(this);
+            LOADED.add(this);
             try {
                 if (track.getPlayState() != AudioTrack.PLAYSTATE_STOPPED) track.stop();
                 track.reloadStaticData();
                 track.setPlaybackRate((int) (RATE * pitch));
                 track.play();
+                endsAt = SystemClock.uptimeMillis() + (long) (1000 * seconds / pitch) + 100;
+            } catch (IllegalStateException e) {
+                Log.w("Tierfon", "Ton nicht abspielbar", e);
+            }
+        }
+
+        private boolean load() {
+            while (LOADED.size() >= MAX_LOADED) LOADED.get(idle()).unload();
+            for (int attempt = 0; attempt < 2; attempt++) {
+                AudioTrack a = new AudioTrack(AudioManager.STREAM_MUSIC, RATE,
+                    AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT,
+                    data.length * 2, AudioTrack.MODE_STATIC);
+                a.write(data, 0, data.length);
+                if (a.getState() == AudioTrack.STATE_INITIALIZED) {
+                    track = a;
+                    return true;
+                }
+                a.release();
+                // Kein Platz mehr: alles andere freigeben und noch einmal versuchen
+                while (!LOADED.isEmpty()) LOADED.get(0).unload();
+            }
+            Log.w("Tierfon", "Kein AudioTrack frei, Ton bleibt stumm");
+            return false;
+        }
+
+        /** Der am längsten nicht benutzte Clip, der gerade nicht klingt; sonst der älteste. */
+        private static int idle() {
+            long now = SystemClock.uptimeMillis();
+            for (int i = 0; i < LOADED.size(); i++) if (LOADED.get(i).endsAt < now) return i;
+            return 0;
+        }
+
+        private void unload() {
+            LOADED.remove(this);
+            if (track == null) return;
+            try {
+                track.stop();
             } catch (IllegalStateException ignored) {
             }
-            return seconds / pitch;
+            track.release();
+            track = null;
         }
 
         /** Lautstärke 0 bis 1 an der Stelle t (Sekunden seit dem Start, bei Tonhöhe pitch). */
@@ -56,16 +118,9 @@ final class Synth {
             return i < 0 || i >= env.length ? 0 : env[i];
         }
 
-        void stop() {
-            try {
-                track.stop();
-            } catch (IllegalStateException ignored) {
-            }
-        }
-
+        /** Hält den Ton an und gibt den Track frei; er lässt sich danach wieder abspielen. */
         void release() {
-            stop();
-            track.release();
+            SOUND.execute(this::unload);
         }
     }
 
@@ -379,26 +434,85 @@ final class Synth {
 
     // --- Telefon
 
-    /** Klingelton: eine kleine Melodie wie auf einem Xylophon. */
+    /** Ein Schlag auf ein Holz-Xylophon mit der Tonhöhe hz, ab der Stelle at (Sekunden). */
+    private static void bar(float[] x, float at, double hz, float volume, double decay) {
+        int start = (int) (at * RATE);
+        for (int i = start; i < x.length; i++) {
+            double t = (i - start) / (double) RATE;
+            double env = Math.exp(-t * decay) * Math.min(1, t * 500);
+            if (t > 0.01 && env < 0.001) break;
+            double a = 2 * Math.PI * hz * t;
+            // Grundton, etwas Oktave, dazu der kurze helle Anschlag des Schlägels
+            x[i] += (float) (volume * env * (Math.sin(a) + 0.18 * Math.sin(2 * a)
+                + 0.3 * Math.exp(-t * 30) * Math.sin(3.93 * a)
+                + 0.1 * Math.exp(-t * 60) * Math.sin(9.2 * a)));
+        }
+    }
+
+    /** Klingelton: eine kleine, hüpfende Melodie mit Begleitung wie auf einem Xylophon. */
     static short[] ring() {
-        float[] notes = {784, 1047, 1319, 1047, 0, 784, 1047, 1319, 1568};
-        float step = 0.14f;
-        int n = (int) (1.6f * RATE);
-        float[] x = new float[n];
-        for (int k = 0; k < notes.length; k++) {
-            if (notes[k] == 0) continue;
-            int start = (int) (k * step * RATE);
-            double f = notes[k];
-            for (int i = start; i < n; i++) {
-                double t = (i - start) / (double) RATE;
-                double env = Math.exp(-t * 7) * Math.min(1, t * 400);
-                if (t > 0.01 && env < 0.001) break;
-                x[i] += (float) (env * (Math.sin(2 * Math.PI * f * t)
-                    + 0.1 * Math.sin(4 * Math.PI * f * t)
-                    + 0.25 * Math.exp(-t * 20) * Math.sin(2 * Math.PI * f * 3.93 * t)));
-            }
+        float[] melody = {784, 1047, 1319, 1568, 1319, 0, 1397, 1175, 1397, 1760, 1568, 2093};
+        float[] bass = {523, 0, 659, 0, 523, 0, 587, 0, 698, 0, 659, 0};
+        float step = 0.135f;
+        float[] x = new float[(int) (1.75f * RATE)];
+        for (int k = 0; k < melody.length; k++) {
+            float at = k * step + (k % 2 == 1 ? 0.02f : 0);  // leicht geschwungen
+            if (melody[k] > 0) bar(x, at, melody[k], 1, 8);
+            if (bass[k] > 0) bar(x, at, bass[k], 0.55f, 6);
         }
         return finish(x, 0.42f);
+    }
+
+    /** „Plopp“ beim Antippen eines Knopfes. */
+    static short[] tap() {
+        return sweep(0.07f, 520, 1050, 0, 0, 0.34f);
+    }
+
+    /** „Boing“ beim Hüpfen: Die Tonhöhe schnellt hoch und federt nach wie ein Gummiband. */
+    static short[] boing() {
+        return sweep(0.42f, 300, 640, 17, 0.2f, 0.42f);
+    }
+
+    /** Weiches „Pumm“ bei der Landung. */
+    static short[] land() {
+        return sweep(0.12f, 420, 170, 0, 0, 0.36f);
+    }
+
+    /**
+     * Gleitender Ton von from nach to; wobble federt ihn wobbleHz-mal pro Sekunde, immer schwächer.
+     * Die Obertöne sind nötig, weil der kleine Lautsprecher tiefe Töne kaum wiedergibt.
+     */
+    private static short[] sweep(float dur, double from, double to, double wobbleHz, double wobble,
+            float peak) {
+        float[] x = new float[(int) (dur * RATE)];
+        double ph = 0;
+        for (int i = 0; i < x.length; i++) {
+            double u = i / (double) x.length;
+            double t = i / (double) RATE;
+            double hz = from + (to - from) * Math.sqrt(u);
+            hz *= 1 + wobble * (1 - u) * Math.sin(2 * Math.PI * wobbleHz * t);
+            ph += 2 * Math.PI * hz / RATE;
+            double env = Math.min(1, t * 300) * (1 - u) * (1 - u * 0.4);
+            x[i] = (float) (env * (Math.sin(ph) + 0.35 * Math.sin(2 * ph) + 0.18 * Math.sin(3 * ph)));
+        }
+        return finish(x, peak);
+    }
+
+    /** Auflegen: zwei Töne abwärts, „tü-dü“. */
+    static short[] bye() {
+        float[] x = new float[(int) (0.6f * RATE)];
+        bar(x, 0, 1319, 1, 9);
+        bar(x, 0.14f, 880, 1, 8);
+        return finish(x, 0.34f);
+    }
+
+    /** Glitzern beim Streicheln: drei helle, leise Töne aufwärts. */
+    static short[] sparkle() {
+        float[] x = new float[(int) (0.6f * RATE)];
+        bar(x, 0, 1568, 1, 12);
+        bar(x, 0.07f, 2093, 0.9f, 12);
+        bar(x, 0.14f, 2637, 0.8f, 10);
+        return finish(x, 0.2f);
     }
 
     /** „Blubb“ beim Abnehmen. */

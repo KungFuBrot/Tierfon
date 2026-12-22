@@ -17,6 +17,7 @@ Beim Anruf klingelt es kurz, dann erscheint das Tier. Euer Kind kann:
 
 - **mit dem Tier sprechen:** Das Tier hört zu. Wird es still, antwortet es mit Aufnahmen echter Tiere: Der Hase knabbert, niest und schnüffelt, das Pferd wiehert, schnaubt und brummelt, die Katze miaut und schnurrt, das Schaf blökt.
 - **das Tier antippen:** Es freut sich, lacht und hüpft, Herzen steigen auf.
+- **das Tier streicheln:** Mit dem Finger hin und her streichen. Es schließt genüsslich die Augen.
 - **laut rufen:** Das Tier erschrickt und springt hoch. Der Hase klopft dabei mit den Hinterläufen, die Katze faucht.
 
 Der rote Knopf legt auf.

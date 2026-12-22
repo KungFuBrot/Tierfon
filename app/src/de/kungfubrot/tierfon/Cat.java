@@ -2,6 +2,7 @@ package de.kungfubrot.tierfon;
 
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 
 import de.kungfubrot.tierfon.Synth.Call;
 import de.kungfubrot.tierfon.Synth.Curve;
@@ -10,14 +11,14 @@ import java.util.Random;
 
 /** Die graue Katze mit lila Augen: sitzt im Kinderzimmer, miaut, gurrt, schnurrt und faucht. */
 final class Cat extends Animal {
-    private static final int GREY = 0xFF8F909E;
-    private static final int DARK = 0xFF707180;
-    private static final int LIGHT = 0xFFC6C7D2;
-    private static final int INNER = 0xFFF0B7C6;
-    private static final int NOSE = 0xFFE58AA6;
-    private static final int LINE = 0xFF4A4B58;
-    private static final int IRIS = 0xFFB050C8;
-    private static final int COLLAR = 0xFFF2B33D;
+    private static final int GREY = 0xFF9A9CB4;
+    private static final int DARK = 0xFF6E708C;
+    private static final int LIGHT = 0xFFE6E7F2;
+    private static final int INNER = 0xFFFFB9CC;
+    private static final int NOSE = 0xFFFF8FAE;
+    private static final int INK = 0xFF3E3C54;
+    private static final int IRIS = 0xFFA048D0;
+    private static final int COLLAR = 0xFFFFB53C;
 
     Cat() {
         slit = 1;
@@ -172,176 +173,278 @@ final class Cat extends Animal {
     @Override
     void drawIcon(Canvas c) {
         c.scale(0.28f, 0.28f);
-        c.translate(-10, -16);
+        c.translate(-12, -16);
         draw(c);
     }
 
     @Override
-    void drawBackground(Canvas c, float w, float h) {
+    void drawScenery(Canvas c, float w, float h) {
         float s = w / 720f;
         // Kinderzimmer: Tapete mit Punkten, Fenster, Holzboden, Teppich
-        sky(c, w, h, 0xFFFBEEDC, 0xFFF6DEC4, 0.65f);
-        paint.setColor(0x33E8A87C);
-        for (int i = 0; i < 6; i++) {
+        sky(c, w, h, 0xFFFFEFD6, 0xFFFFDDBE, 0.65f);
+        paint.setColor(0x40F09A6A);
+        for (int i = 0; i < 7; i++) {
             for (int k = 0; k < 7; k++) {
-                c.drawCircle(w * (0.08f + k * 0.15f + (i % 2) * 0.075f), h * (0.05f + i * 0.1f),
-                    7 * s, paint);
+                c.drawCircle(w * (0.08f + k * 0.15f + (i % 2) * 0.075f), h * (0.05f + i * 0.09f),
+                    8 * s, paint);
             }
         }
-        float wx0 = w * 0.08f;
-        float wx1 = w * 0.42f;
-        float wy0 = h * 0.07f;
-        float wy1 = h * 0.3f;
-        fill(c, wx0 - 12 * s, wy0 - 12 * s, wx1 + 12 * s, wy1 + 12 * s, 0xFFFFFFFF);
+        // Fenster mit Hügel und Vorhang
+        float x0 = w * 0.09f;
+        float x1 = w * 0.43f;
+        float y0 = h * 0.07f;
+        float y1 = h * 0.3f;
+        round(c, x0 - 20 * s, y0 - 20 * s, x1 + 20 * s, y1 + 20 * s, 14 * s, 0xFFB98A5E);
+        round(c, x0 - 15 * s, y0 - 15 * s, x1 + 15 * s, y1 + 15 * s, 10 * s, 0xFFFFFFFF);
+        fill(c, x0, y0, x1, y1, 0xFF9AD6FB);
         c.save();
-        c.clipRect(wx0, wy0, wx1, wy1);
-        fill(c, wx0, wy0, wx1, wy1, 0xFF9FD6FA);
-        float cx = wx0 + ((time * 12) % (wx1 - wx0 + 200 * s)) - 100 * s;
-        cloud(c, cx, wy0 + (wy1 - wy0) * 0.45f, 0.6f * s);
+        c.clipRect(x0, y0, x1, y1);
+        hill(c, x0 + 60 * s, y1 + 10 * s, 170 * s, 70 * s, 0xFF9DD686);
         c.restore();
-        fill(c, (wx0 + wx1) / 2 - 5 * s, wy0, (wx0 + wx1) / 2 + 5 * s, wy1, 0xFFFFFFFF);
-        fill(c, wx0, (wy0 + wy1) / 2 - 5 * s, wx1, (wy0 + wy1) / 2 + 5 * s, 0xFFFFFFFF);
         // Bild an der Wand: ein gemalter Fisch
-        fill(c, w * 0.64f, h * 0.12f, w * 0.88f, h * 0.24f, 0xFFFFFFFF);
-        fill(c, w * 0.655f, h * 0.128f, w * 0.865f, h * 0.232f, 0xFFDDF2FF);
-        ball(c, w * 0.76f, h * 0.18f, 40 * s, 22 * s, 0xFFFF9F43);
-        tri(c, 0xFFFF9F43, w * 0.76f + 34 * s, h * 0.18f, w * 0.76f + 66 * s, h * 0.18f - 20 * s,
-            w * 0.76f + 66 * s, h * 0.18f + 20 * s);
-        ground(c, w, h, 0.62f, 0xFFD9A876, 0xFFB98558);
-        stroke(0x33704A2A, 3 * s);
-        for (int i = 1; i < 6; i++) c.drawLine(0, h * (0.62f + i * 0.065f), w, h * (0.62f + i * 0.065f), paint);
-        ball(c, w * 0.5f, h * 0.77f, w * 0.48f, h * 0.06f, 0xFFC9B3E8);
-        oval(c, w * 0.5f, h * 0.77f, w * 0.38f, h * 0.042f, 0x33FFFFFF);
-        // Wollknäuel, das hin und her rollt
-        float yx = w * (0.82f + 0.07f * (float) Math.sin(time * 0.8));
-        float yr = 34 * s;
-        ball(c, yx, h * 0.72f, yr, yr, 0xFFFF7FA8);
-        c.save();
-        c.rotate((float) Math.sin(time * 0.8) * 160, yx, h * 0.72f);
-        stroke(0x99D94F7E, 3 * s);
-        for (int k = -1; k <= 1; k++) {
-            c.drawArc(yx - yr * 0.8f, h * 0.72f - yr * 0.8f + k * 10 * s, yx + yr * 0.8f,
-                h * 0.72f + yr * 0.8f + k * 10 * s, 200, 140, false, paint);
+        round(c, w * 0.62f, h * 0.115f, w * 0.89f, h * 0.245f, 12 * s, 0xFF9A6A40);
+        round(c, w * 0.64f, h * 0.126f, w * 0.87f, h * 0.234f, 6 * s, 0xFFD8F1FF);
+        float fx = w * 0.745f;
+        float fy = h * 0.18f;
+        merged(c, 0xFFB0521A, 4 * s, () -> {
+            path.rewind();
+            path.moveTo(fx + 30 * s, fy);
+            path.lineTo(fx + 66 * s, fy - 24 * s);
+            path.lineTo(fx + 66 * s, fy + 24 * s);
+            path.close();
+            fillPath(c, 0xFFFFA445, fx + 50 * s, fy, 24 * s, 24 * s);
+            ball(c, fx, fy, 44 * s, 26 * s, 0xFFFFA445);
+        });
+        oval(c, fx - 22 * s, fy - 6 * s, 7 * s, 8 * s, WHITE);
+        oval(c, fx - 23 * s, fy - 5 * s, 4 * s, 5 * s, 0xFF30201A);
+        stroke(0xFFB0521A, 3 * s);
+        c.drawArc(fx - 14 * s, fy - 14 * s, fx + 10 * s, fy + 14 * s, -60, 120, false, paint);
+        paint.setStyle(Paint.Style.FILL);
+        // Boden mit Dielen und Fußleiste
+        ground(c, w, h, 0.62f, 0xFFE2B07A, 0xFFBD8656);
+        fill(c, 0, h * 0.605f, w, h * 0.624f, 0xFFFFF6EA);
+        fill(c, 0, h * 0.624f, w, h * 0.627f, 0xFFA8764A);
+        stroke(0x40704A2A, 4 * s);
+        for (int i = 1; i < 6; i++) {
+            float y = h * (0.627f + i * 0.066f);
+            c.drawLine(0, y, w, y, paint);
+            for (int k = 0; k < 3; k++) {
+                float x = w * ((i * 0.37f + k * 0.4f) % 1.1f);
+                c.drawLine(x, y, x, y - h * 0.066f, paint);
+            }
         }
-        c.restore();
-        curve(c, 0xFFFF7FA8, 3 * s, yx - yr * 0.7f, h * 0.72f + yr * 0.6f, yx - yr * 2,
-            h * 0.75f, yx - yr * 3, h * 0.74f);
+        // Teppich
+        oval(c, w * 0.5f, h * 0.775f, w * 0.475f, h * 0.066f, 0xFF7E62B4);
+        oval(c, w * 0.5f, h * 0.773f, w * 0.465f, h * 0.061f, 0xFFC4A8F0);
+        oval(c, w * 0.5f, h * 0.773f, w * 0.41f, h * 0.05f, 0xFFFFF3FF);
+        oval(c, w * 0.5f, h * 0.773f, w * 0.385f, h * 0.045f, 0xFFD6C0F7);
         // Pflanze links
         float px = w * 0.1f;
-        float py = h * 0.66f;
-        for (int k = -2; k <= 2; k++) {
+        float py = h * 0.68f;
+        for (int k : new int[] {-2, 2, -1, 1, 0}) {
             c.save();
-            c.rotate(k * 22 + (float) Math.sin(time + k) * 3, px, py - 40 * s);
-            ball(c, px, py - 90 * s, 16 * s, 52 * s, k % 2 == 0 ? 0xFF4E9A40 : 0xFF63B24F);
+            c.rotate(k * 24, px, py - 40 * s);
+            merged(c, 0xFF2F7A3C, 4 * s, () ->
+                ball(c, px, py - 94 * s, 17 * s, 50 * s, k % 2 == 0 ? 0xFF55AF50 : 0xFF72C766));
             c.restore();
         }
-        path.rewind();
-        path.moveTo(px - 40 * s, py - 44 * s);
-        path.lineTo(px + 40 * s, py - 44 * s);
-        path.lineTo(px + 30 * s, py + 10 * s);
-        path.lineTo(px - 30 * s, py + 10 * s);
-        path.close();
-        fillPath(c, 0xFFE0794E, px, py - 20 * s, 40 * s, 30 * s);
+        merged(c, 0xFF8A3A1C, 4 * s, () -> {
+            path.rewind();
+            path.moveTo(px - 42 * s, py - 44 * s);
+            path.lineTo(px + 42 * s, py - 44 * s);
+            path.lineTo(px + 31 * s, py + 14 * s);
+            path.lineTo(px - 31 * s, py + 14 * s);
+            path.close();
+            fillPath(c, 0xFFF0855A, px, py - 18 * s, 44 * s, 34 * s);
+        });
+    }
+
+    private void round(Canvas c, float x0, float y0, float x1, float y1, float r, int color) {
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(color);
+        c.drawRoundRect(x0, y0, x1, y1, r, r, paint);
+    }
+
+    @Override
+    void drawLife(Canvas c, float w, float h) {
+        float s = w / 720f;
+        // Wolke hinter dem Fenster, davor das Fensterkreuz
+        float x0 = w * 0.09f;
+        float x1 = w * 0.43f;
+        float y0 = h * 0.07f;
+        float y1 = h * 0.3f;
+        c.save();
+        c.clipRect(x0, y0, x1, y1);
+        cloud(c, x0 + ((time * 12 + 180 * s) % (x1 - x0 + 200 * s)) - 100 * s, y0 + (y1 - y0) * 0.36f,
+            0.75f * s);
+        c.restore();
+        fill(c, (x0 + x1) / 2 - 6 * s, y0, (x0 + x1) / 2 + 6 * s, y1, WHITE);
+        fill(c, x0, (y0 + y1) / 2 - 6 * s, x1, (y0 + y1) / 2 + 6 * s, WHITE);
+        // Wollknäuel, das hin und her rollt
+        float yx = w * (0.87f + 0.045f * (float) Math.sin(time * 0.8));
+        float yy = h * 0.755f;
+        float yr = 36 * s;
+        curve(c, 0xFFD9487E, 5 * s, yx - yr * 0.7f, yy + yr * 0.7f, yx - yr * 1.6f, yy + yr * 1.9f,
+            yx - yr * 2.6f, yy + yr * 1.1f);
+        merged(c, 0xFFA82F60, 4 * s, () -> ball(c, yx, yy, yr, yr, 0xFFFF86B0));
+        c.save();
+        c.rotate((float) Math.sin(time * 0.8) * 100, yx, yy);
+        stroke(0xFFD9487E, 4 * s);
+        for (int k = -1; k <= 1; k++) {
+            c.drawArc(yx - yr * 0.75f, yy - yr * 0.6f + k * 11 * s, yx + yr * 0.75f,
+                yy + yr * 0.9f + k * 11 * s, 215, 110, false, paint);
+        }
+        c.restore();
+        paint.setStyle(Paint.Style.FILL);
     }
 
     @Override
     void draw(Canvas c) {
-        float y = -attention * 8;
+        float y = -attention * 6;
         float squash = (float) Math.sin(time * 2) * 0.012f + bounce * 0.035f;
 
-        glow(c, 0, 318, 220 - hop * 0.25f, 32, 0x66203018);
+        shadow(c, 318, 200);
         // Beim Springen hebt das ganze Tier ab, der Schatten bleibt am Boden
         c.save();
-        c.translate(0, -hop);
-        // Schwanz, der sich rechts um den Körper legt und mit der Spitze wedelt
-        float tip = (float) Math.sin(time * 2.3) * 40 + mouth * 20;
-        path.rewind();
-        path.moveTo(110, 290 + y);
-        path.cubicTo(300, 320 + y, 330, 200 + y, 270 + tip * 0.3f, 90 + y);
-        path.quadTo(250 + tip, 40 + y, 240 + tip, 20 + y);
-        shade(GREY, 220, 180 + y, 140, 160);
-        paint.setStyle(Paint.Style.STROKE);
-        paint.setStrokeWidth(46);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        c.drawPath(path, paint);
-        plain();
-        paint.setStyle(Paint.Style.FILL);
-        // Hinterpfoten, Körper, Brust, Vorderbeine
-        for (int sx = -1; sx <= 1; sx += 2) {
-            ball(c, sx * 122, 232 + y * 0.5f, 72, 78, GREY);
-            ball(c, sx * 132, 300, 54, 22, GREY);
-        }
-        ball(c, 0, 165 + y, 150 * (1 + squash), 140 * (1 - squash), GREY);
-        ball(c, 0, 145 + y, 82, 96, LIGHT);
-        for (int sx = -1; sx <= 1; sx += 2) {
-            ball(c, sx * 52, 240 + y * 0.6f, 34, 76, GREY);
-            ball(c, sx * 54, 308, 40, 22, LIGHT);
-            stroke(0x80707180, 3);
-            c.drawLine(sx * 54 - 10, 298, sx * 54 - 12, 316, paint);
-            c.drawLine(sx * 54 + 10, 298, sx * 54 + 12, 316, paint);
-            paint.setStyle(Paint.Style.FILL);
-        }
+        jump(c, 320);
+        // Schwanz mit heller Spitze, wedelt
+        c.save();
+        c.rotate((float) Math.sin(time * 2.3) * 6 + mouth * 4, 110, 280);
+        sprite(c, TAIL, 60, 16, 284, 314, g -> {
+            for (int pass = 0; pass < 2; pass++) {
+                path.rewind();
+                path.moveTo(90, 278);
+                path.cubicTo(250, 300, 270, 190, 226, 120);
+                path.quadTo(204, 80, 222, 50);
+                stroke(pass == 0 ? INK : GREY, pass == 0 ? 54 : 44);
+                g.drawPath(path, paint);
+            }
+            curve(g, LIGHT, 44, 213, 74, 214, 62, 222, 50);
+        });
+        c.restore();
+
+        // Hinterpfoten, Körper mit heller Brust und Halsband
+        c.save();
+        c.scale(1 + squash, 1 - squash, 0, 310);
+        sprite(c, BODY, -168, 24, 168, 328, g -> {
+            for (int sx : new int[] {-1, 1}) {
+                merged(g, INK, 5, () -> {
+                    ball(g, sx * 98, 244, 56, 62, GREY);
+                    ball(g, sx * 112, 298, 48, 21, GREY);
+                });
+            }
+            merged(g, INK, 5, () -> ball(g, 0, 168, 122, 132, GREY));
+            oval(g, 0, 150, 66, 88, LIGHT);
+        });
+        c.restore();
+        c.save();
+        c.translate(-44, 0);
+        paw(c);
+        c.restore();
+        c.save();
+        c.translate(44, 0);
+        c.rotate(waveAngle(), 6, 196);
+        paw(c);
+        c.restore();
         // Halsband mit Glöckchen
-        curve(c, COLLAR, 16, -104, 26 + y, 0, 112 + y, 104, 26 + y);
-        float ring = (float) Math.sin(time * 14) * bounce * 8;
-        ball(c, ring, 86 + y, 20, 19, 0xFFFFD34D);
-        fill(c, ring - 11, 89 + y, ring + 11, 92 + y, 0xFFC99A1E);
+        c.save();
+        c.translate(0, y);
+        sprite(c, COLLAR_PART, -106, 30, 106, 96, g -> merged(g, 0xFF9A5A10, 4, () ->
+            curve(g, COLLAR, 17, -88, 46, 0, 96, 88, 46)));
+        c.translate((float) Math.sin(time * 14) * bounce * 8, 0);
+        sprite(c, BELL, -28, 62, 28, 114, g -> {
+            merged(g, 0xFF9A5A10, 4, () -> ball(g, 0, 88, 20, 19, 0xFFFFDC55));
+            stroke(0xFF9A5A10, 4);
+            g.drawLine(-13, 90, 13, 90, paint);
+            g.drawLine(0, 92, 0, 101, paint);
+            paint.setStyle(Paint.Style.FILL);
+        });
+        c.restore();
 
         c.save();
-        c.rotate(tilt, 0, 20 + y);
-        // Ohren mit runden Spitzen
+        c.translate(0, y);
+        c.rotate(tilt, 0, 60);
+        // Ohren
         float twitch = (float) Math.max(0, Math.sin(time * 1.3) - 0.85) * 60;
-        for (int sx = -1; sx <= 1; sx += 2) {
+        for (int sx : new int[] {-1, 1}) {
             c.save();
-            c.rotate(sx * (6 - attention * 6) + (sx > 0 ? twitch : 0), sx * 100, -190 + y);
-            path.rewind();
-            path.moveTo(sx * 40, -200 + y);
-            path.quadTo(sx * 100, -320 + y, sx * 140, -290 + y);
-            path.quadTo(sx * 165, -230 + y, sx * 162, -150 + y);
-            path.close();
-            fillPath(c, GREY, sx * 110, -230 + y, 70, 80);
-            path.rewind();
-            path.moveTo(sx * 70, -205 + y);
-            path.quadTo(sx * 108, -285 + y, sx * 132, -270 + y);
-            path.quadTo(sx * 146, -230 + y, sx * 142, -175 + y);
-            path.close();
-            fillPath(c, INNER, sx * 110, -230 + y, 50, 60);
+            c.rotate(sx * (4 - attention * 6 + Math.min(1, scared * 2) * 16) + (sx > 0 ? twitch : 0),
+                sx * 100, -170);
+            sprite(c, sx < 0 ? EAR : EAR_RIGHT, sx * 104 - 78, -306, sx * 104 + 78, -124, g -> {
+                merged(g, INK, 5, () -> catEar(g, sx, 0, 1, GREY));
+                catEar(g, sx, 10, 0.62f, INNER);
+            });
             c.restore();
         }
-        // Kopf mit Wangen
-        ball(c, -120, -60 + y, 72, 58, GREY);
-        ball(c, 120, -60 + y, 72, 58, GREY);
-        ball(c, 0, -100 + y, 172 * (1 + squash * 0.5f), 140, GREY);
-        for (int sx = -1; sx <= 1; sx += 2) {
-            eye(c, sx * 70, -118 + y, 40, IRIS, GREY);
-        }
-        glow(c, -112, -48 + y, 34, 22, 0xA0FF8A9A);
-        glow(c, 112, -48 + y, 34, 22, 0xA0FF8A9A);
-        // Schnauze, Nase, Mund und Barthaare
-        ball(c, -30, -40 + y, 40, 30, LIGHT);
-        ball(c, 30, -40 + y, 40, 30, LIGHT);
-        if (mouth >= 0.06f) mouthShape(c, 0, -26 + y, 30, 40, LINE);
-        path.rewind();
-        path.moveTo(-17, -70 + y);
-        path.quadTo(0, -76 + y, 17, -70 + y);
-        path.quadTo(8, -52 + y, 0, -50 + y);
-        path.quadTo(-8, -52 + y, -17, -70 + y);
-        path.close();
-        fillPath(c, NOSE, 0, -62 + y, 17, 12);
-        if (mouth < 0.06f) {
-            stroke(LINE, 5);
-            c.drawLine(0, -50 + y, 0, -36 + y, paint);
-            c.drawArc(-30, -56 + y, 0, -26 + y, 10, 140, false, paint);
-            c.drawArc(0, -56 + y, 30, -26 + y, 30, 140, false, paint);
-        }
-        stroke(0xCCFFFFFF, 3);
-        for (int sx = -1; sx <= 1; sx += 2) {
-            for (int k = -1; k <= 1; k++) {
-                c.drawLine(sx * 62, -42 + y + k * 12, sx * 170, -52 + y + k * 24, paint);
+        // Kopf mit Wangen, Stirnstreifen und Barthaaren
+        sprite(c, HEAD, -198, -230, 198, 50, g -> {
+            merged(g, INK, 5, () -> {
+                oval(g, -104, -54, 66, 52, GREY);
+                oval(g, 104, -54, 66, 52, GREY);
+                ball(g, 0, -90, 164, 130, GREY);
+            });
+            curve(g, DARK, 13, 0, -212, 2, -192, 0, -174);
+            curve(g, DARK, 12, -30, -206, -26, -192, -24, -182);
+            curve(g, DARK, 12, 30, -206, 26, -192, 24, -182);
+            for (int sx = -1; sx <= 1; sx += 2) {
+                cheek(g, sx * 122, -34, 26);
+                stroke(INK, 4);
+                for (int k = 0; k <= 1; k++) {
+                    g.drawLine(sx * 92, -26 + k * 16, sx * 190, -40 + k * 32, paint);
+                }
+                paint.setStyle(Paint.Style.FILL);
             }
+        });
+        eye(c, -66, -106, 45, IRIS, GREY);
+        eye(c, 66, -106, 45, IRIS, GREY);
+        // Mund, darüber Schnauze und Nase
+        boolean open = open() >= 0.06f;
+        if (open) mouthShape(c, 0, -12, 32, 44, INK);
+        sprite(c, SNOUT, -68, -72, 68, 0, g -> {
+            oval(g, -28, -30, 37, 27, LIGHT);
+            oval(g, 28, -30, 37, 27, LIGHT);
+            path.rewind();
+            path.moveTo(-19, -58);
+            path.quadTo(0, -66, 19, -58);
+            path.quadTo(10, -40, 0, -37);
+            path.quadTo(-10, -40, -19, -58);
+            path.close();
+            merged(g, INK, 3, () -> fillPath(g, NOSE, 0, -50, 19, 13));
+        });
+        if (!open) {
+            curve(c, INK, 6, 0, -36, -4, -12, -28, -18);
+            curve(c, INK, 6, 0, -36, 4, -12, 28, -18);
         }
-        paint.setStyle(Paint.Style.FILL);
         c.restore();
         c.restore();
+    }
+
+    /** Vorderbein mit heller Pfote. */
+    private void paw(Canvas c) {
+        sprite(c, FRONT_LEG, -46, 166, 46, 330, g -> {
+            merged(g, INK, 5, () -> {
+                path.rewind();
+                path.addRoundRect(-29, 176, 29, 316, 29, 29, Path.Direction.CW);
+                fillPath(g, GREY, 0, 240, 32, 80);
+                ball(g, 0, 300, 37, 22, LIGHT);
+            });
+            stroke(INK, 4);
+            g.drawLine(-11, 300, -12, 314, paint);
+            g.drawLine(11, 300, 12, 314, paint);
+            paint.setStyle(Paint.Style.FILL);
+        });
+    }
+
+    /** Ohr mit runder Spitze; k verkleinert es für das rosa Innere. */
+    private void catEar(Canvas c, int sx, float y, float k, int color) {
+        float mx = sx * 104;
+        float my = -190 + y;
+        path.rewind();
+        path.moveTo(mx - sx * 66 * k, my + 4 * k);
+        path.quadTo(mx - sx * 10 * k, my - 108 * k, mx + sx * 26 * k, my - 100 * k);
+        path.quadTo(mx + sx * 58 * k, my - 90 * k, mx + sx * 56 * k, my + 56 * k);
+        path.close();
+        fillPath(c, color, mx, my - 30 * k, 64 * k, 70 * k);
     }
 }

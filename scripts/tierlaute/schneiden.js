@@ -7,7 +7,8 @@
 // schreck.wav der beim Erschrecken. Fehlt einer, rechnet die App ihn wie bisher (Synth).
 const fs = require('fs');
 const path = require('path');
-const RATE = 22050;
+const klang = require('./klang.js');
+const { RATE, highpass, readWav, writeWav } = klang;
 
 // [Freesound-Nummer, von Sekunde, bis Sekunde]; mehrere Stücke werden mit Pause aneinandergehängt
 const CLIPS = {
@@ -56,46 +57,6 @@ const CLIPS = {
   },
 };
 
-function readWav(file) {
-  const b = fs.readFileSync(file);
-  let p = 12;
-  let fmt = null;
-  while (p + 8 <= b.length) {
-    const id = b.toString('ascii', p, p + 4);
-    const n = b.readUInt32LE(p + 4);
-    if (id === 'fmt ') fmt = [b.readUInt16LE(p + 10), b.readUInt32LE(p + 12), b.readUInt16LE(p + 22)];
-    if (id === 'data') {
-      if (!fmt || fmt[0] !== 1 || fmt[1] !== RATE || fmt[2] !== 16) throw new Error(file + ': erwartet Mono, 22050 Hz, 16 Bit');
-      const x = new Float32Array(n / 2);
-      for (let i = 0; i < x.length; i++) x[i] = b.readInt16LE(p + 8 + 2 * i) / 32768;
-      return x;
-    }
-    p += 8 + n + (n & 1);
-  }
-  throw new Error(file + ': keine Audiodaten');
-}
-
-function writeWav(file, x) {
-  const b = Buffer.alloc(44 + x.length * 2);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + x.length * 2, 4); b.write('WAVEfmt ', 8);
-  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(RATE, 24);
-  b.writeUInt32LE(RATE * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34);
-  b.write('data', 36); b.writeUInt32LE(x.length * 2, 40);
-  for (let i = 0; i < x.length; i++) b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x[i])) * 32767), 44 + 2 * i);
-  fs.writeFileSync(file, b);
-}
-
-// Hochpass zweiter Ordnung bei hz: nimmt Brummen und Wind heraus
-function highpass(x, hz) {
-  const w = 2 * Math.PI * hz / RATE;
-  const a = Math.sin(w) / (2 * 0.707);
-  const a0 = 1 + a;
-  const b0 = (1 + Math.cos(w)) / 2 / a0, b1 = -(1 + Math.cos(w)) / a0, b2 = b0;
-  const a1 = -2 * Math.cos(w) / a0, a2 = (1 - a) / a0;
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  return x.map(v => { const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; });
-}
-
 const FR = 220; // 10 ms
 function frames(x) {
   const d = [];
@@ -123,18 +84,6 @@ function piece(x) {
   return y;
 }
 
-// Lautheit wie bei den gerechneten Lauten: RMS der lauten Stellen 0,1, Spitze höchstens 0,85
-function level(x) {
-  const f = frames(x);
-  const top = Math.max(...f);
-  const loud = f.filter(v => v > top * 0.056);
-  const rms = Math.sqrt(loud.reduce((s, v) => s + v * v, 0) / loud.length);
-  let peak = 0;
-  for (const v of x) peak = Math.max(peak, Math.abs(v));
-  const gain = Math.min(0.1 / rms, 0.85 / peak);
-  return x.map(v => v * gain);
-}
-
 const src = process.argv[2];
 const outRoot = path.join(__dirname, '..', '..', 'app', 'assets', 'tiere');
 const cache = {};
@@ -150,7 +99,7 @@ for (const [animal, clips] of Object.entries(CLIPS)) {
     });
     const gap = new Float32Array(Math.round(0.12 * RATE));
     const joined = Float32Array.from(pieces.flatMap((p, i) => (i ? [...gap, ...p] : [...p])));
-    const out = level(joined);
+    const out = klang.process(joined, animal + '/' + name);
     writeWav(path.join(dir, name + '.wav'), out);
     total += out.length;
     console.log(`${animal}/${name}.wav  ${(out.length / RATE).toFixed(2)} s`);

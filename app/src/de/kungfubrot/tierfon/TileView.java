@@ -2,9 +2,11 @@ package de.kungfubrot.tierfon;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.graphics.Shader;
 import android.view.View;
 
 /** Große, bunte Schaltfläche mit gezeichnetem Symbol. Kinder müssen nichts lesen können. */
@@ -19,6 +21,9 @@ class TileView extends View {
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
+    private Shader shine;
+    private int shineColor;
+    private int shineHeight;
     private final Path path = new Path();
     /** Für Tier-Kacheln: dasselbe Tier wie im Anruf, nur kleiner und ohne Bewegung. */
     private Animal animal;
@@ -28,6 +33,13 @@ class TileView extends View {
         this.color = color;
         this.icon = icon;
         setClickable(true);
+        setSoundEffectsEnabled(false);  // statt des Android-Klicks kommt ein eigenes „Plopp“
+    }
+
+    @Override
+    public boolean performClick() {
+        Sfx.play(icon.equals("hangup") ? Sfx.BYE : Sfx.TAP);
+        return super.performClick();
     }
 
     @Override
@@ -38,13 +50,44 @@ class TileView extends View {
 
     @Override
     protected void onDraw(Canvas c) {
-        float inset = isPressed() && isEnabled() ? 8 : 0;
-        r.set(inset, inset, getWidth() - inset, getHeight() - inset);
+        // Wie ein dicker Spielzeugknopf: unten eine dunkle Kante, in die er beim Drücken sinkt.
+        // Durchscheinende Knöpfe (über Bildern) bleiben flach.
+        boolean solid = color >>> 24 == 255;
+        boolean down = isPressed() && isEnabled();
+        float edge = solid ? Math.min(getWidth(), getHeight()) * 0.05f : 0;
+        float sink = down ? edge * 0.8f : 0;
+        float inset = down && !solid ? 8 : 0;
+        r.set(inset, inset, getWidth() - inset, getHeight() - edge - inset);
         float s = Math.min(r.width(), r.height());
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(isEnabled() ? color : 0xFFC9CED6);
         float rad = s * (round ? 0.5f : 0.2f);
+        int face = background();
+        p.setStyle(Paint.Style.FILL);
+        if (solid) {
+            p.setColor(Animal.mix(face, 0xFF1A2238, 0.32f));
+            c.drawRoundRect(r.left, r.top + edge, r.right, r.bottom + edge, rad, rad, p);
+        }
+        r.offset(0, sink);
+        if (solid) {
+            if (shine == null || shineColor != face || shineHeight != getHeight()) {
+                shineColor = face;
+                shineHeight = getHeight();
+                shine = new LinearGradient(0, 0, 0, getHeight() * 0.45f,
+                    Animal.mix(face, WHITE, 0.28f), face, Shader.TileMode.CLAMP);
+            }
+            p.setColor(0xFF000000);
+            p.setShader(shine);
+        } else {
+            p.setColor(face);
+        }
         c.drawRoundRect(r, rad, rad, p);
+        p.setShader(null);
+        if (solid && !round) {
+            // kleiner Glanz oben links
+            p.setColor(0x80FFFFFF);
+            c.drawRoundRect(r.left + s * 0.13f, r.top + s * 0.055f, r.left + s * 0.36f,
+                r.top + s * 0.095f, s * 0.02f, s * 0.02f, p);
+            c.drawCircle(r.left + s * 0.42f, r.top + s * 0.075f, s * 0.02f, p);
+        }
 
         // Symbole sind für ein Feld von 200 x 200 gezeichnet, Mittelpunkt bei (0, 0).
         c.save();
